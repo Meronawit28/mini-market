@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function ownerDoc() { return /databases/$(database)/documents/owner/main; }
+    function isOwner() {
+      return signedIn() && exists(ownerDoc()) && get(ownerDoc()).data.uid == request.auth.uid;
+    }
+    function isStaff() {
+      return signedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+    function member() { return isOwner() || isStaff(); }
+
+    // The owner record. Anyone can see it exists; the first signed-in person can create it, once.
+    match /owner/main {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid && !exists(ownerDoc());
+      allow update, delete: if isOwner();
+    }
+
+    // Cashiers. Only the owner adds or removes them.
+    match /staff/{id} {
+      allow read: if signedIn() && (member() || request.auth.uid == id);
+      allow write: if isOwner();
+    }
+
+    // Only the owner changes prices, products, suppliers and shop settings.
+    match /products/{id}  { allow read: if member(); allow write: if isOwner(); }
+    match /suppliers/{id} { allow read: if member(); allow write: if isOwner(); }
+    match /settings/{id}  { allow read: if member(); allow write: if isOwner(); }
+
+    // Day-to-day records. Cashiers can add and change them. Selling removes empty stock batches.
+    match /batches/{id} {
+      allow read, create, update, delete: if member();
+    }
+    match /{coll}/{id} {
+      allow read, create, update: if member() && coll in ['sales', 'customers', 'ledger', 'payouts', 'cashups'];
+      allow delete: if isOwner() && coll in ['sales', 'customers', 'ledger', 'payouts', 'cashups'];
+    }
+  }
+}

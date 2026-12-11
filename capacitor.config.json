@@ -1,0 +1,6 @@
+{
+  "appId": "com.minimarket.manager",
+  "appName": "Mini Market",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

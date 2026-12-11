@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1f4d3a">
+<style>:root{color-scheme:light dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}html,body{margin:0}</style>
+<title>Mini Market Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column, bottom tab bar, cards only where an object is acted on. Accent: shop-apron green with a price-tag yellow used for the day's total. */
+:root{--bg:#f6f5f0;--card:#ffffff;--ink:#1b1f1d;--mute:#5f6a63;--line:#dcdacf;--green:#1f4d3a;--onGreen:#ffffff;--tag:#ffd84d;--onTag:#1b1f1d;--red:#b3261e;--redBg:#fbe3e1;--amber:#8a5200;--amberBg:#fcf0d6;--ok:#23704a;--okBg:#e2f1e8;--field:#faf9f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--card:#1d2521;--ink:#eef1ec;--mute:#9aa59d;--line:#33403a;--green:#58b58b;--onGreen:#0e1612;--tag:#ffd84d;--onTag:#1b1f1d;--red:#ff8a7e;--redBg:#3a1f1c;--amber:#ffbf5c;--amberBg:#38290f;--ok:#7ad6a3;--okBg:#1b3427;--field:#161d1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a17;--card:#1d2521;--ink:#eef1ec;--mute:#9aa59d;--line:#33403a;--green:#58b58b;--onGreen:#0e1612;--tag:#ffd84d;--onTag:#1b1f1d;--red:#ff8a7e;--redBg:#3a1f1c;--amber:#ffbf5c;--amberBg:#38290f;--ok:#7ad6a3;--okBg:#1b3427;--field:#161d1a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:14px 96px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:1.5rem;font-weight:800;margin:0;text-wrap:balance}
+h2{font-size:1.05rem;font-weight:600;margin:0 0 10px;text-wrap:balance}
+h3{font-size:.95rem;font-weight:600;margin:14px 0 6px}
+p{margin:0 0 8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.sub{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;min-width:0}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 3px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px;min-width:0}
+.btn{padding:12px 14px;border:0;border-radius:8px;background:var(--green);color:var(--onGreen);font:inherit;font-weight:800;cursor:pointer}
+.btn.full{width:100%;margin-top:12px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn.danger{background:var(--red);color:#fff}
+.btn.sm{padding:6px 10px;font-size:.85rem}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item>div{min-width:0}
+.item b{font-weight:600;overflow-wrap:anywhere}
+.mute{color:var(--mute);font-size:.88rem}
+.right{text-align:right;flex:none}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.chip.red{background:var(--redBg);color:var(--red)}.chip.amber{background:var(--amberBg);color:var(--amber)}.chip.ok{background:var(--okBg);color:var(--ok)}.chip.plain{border:1px solid var(--line);color:var(--mute)}
+.red{color:var(--red)}
+.tag{display:inline-block;font-size:2rem;font-weight:800;background:var(--tag);color:var(--onTag);padding:2px 12px;border-radius:6px;transform:rotate(-1.5deg)}
+.msg{min-height:1.3em;margin-top:8px;font-size:.9rem;font-weight:600}
+.msg.bad{color:var(--red)}.msg.good{color:var(--ok)}
+.empty{color:var(--mute);padding:6px 0}
+.banner{background:var(--amberBg);color:var(--amber);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:.9rem}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px));padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;padding:12px 2px;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;position:relative}
+nav button.on{color:var(--green);box-shadow:inset 0 3px 0 var(--green)}
+nav .dot{display:inline-block;margin-left:5px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:.7rem;line-height:18px;text-align:center;padding:0 4px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:6px}
+.stat{padding:2px 0}.stat b{display:block;font-size:1.3rem;font-weight:800}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border:1px solid var(--line);background:none;border-radius:8px;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.qty span{min-width:26px;text-align:center;font-weight:600}
+pre.receipt{margin:8px 0 0;padding:12px;background:var(--field);border:1px dashed var(--line);border-radius:8px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-x:auto}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--mute);font:17px "Bricolage Grotesque",system-ui,sans-serif}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .bar{fill:var(--green)}
+.chart .bar:hover{opacity:.75}
+.scroll{overflow-x:auto}
+.steps{margin:0;padding-left:20px}.steps li{margin-bottom:6px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.tbl th,.tbl td{padding:6px 8px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}
+.tbl th{color:var(--mute);font-weight:600;border-top:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+</head><body>
+<main>
+  <div class="top">
+    <div><h1 id="shopname">Mini Market Manager</h1><div class="sub" id="today"></div></div>
+    <div style="display:flex;gap:6px;align-items:center"><span class="chip plain" id="role"></span><button class="chip plain" id="signout" style="border:0;cursor:pointer;font:inherit">Sign out</button></div>
+  </div>
+  <div id="notice"></div>
+  <div id="view"></div>
+</main>
+<nav id="nav" aria-label="Sections"></nav>
+
+<script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="firebase-config.js"></script><script src="shim.js"></script>
+<script>
+(function(){
+"use strict";
+var KEEP_DAYS=180, LOAD_TIMEOUT=10000;
+var db=null, user=null, ME={id:null,admin:false,write:null,name:''}, dl=null;
+var S={products:[],batches:[],sales:[],suppliers:[],shop:{},customers:[],ledger:[],payouts:[],cashups:[]};
+var tab='sell', cart=[], MSG={}, F={}, armed='', editing='', lastSale=null, busy=false, names={}, ready=false, slow=false, dbMissing=false, range=7, payMode='cash', openCust='', stockView='items', IMP=null, sample=null, photoOk=false;
+var oldKey='minimarket-v1', importedKey='minimarket-imported';
+
+/* ---------- helpers ---------- */
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ymd(d){var z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)}
+function today(){return ymd(new Date())}
+function daysTo(s){var a=new Date(s+"T00:00:00"),b=new Date(today()+"T00:00:00");return Math.round((a-b)/864e5)}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return ymd(d)}
+function cur(){return (S.shop&&S.shop.currency)||''}
+function money(n){var v=(Math.round((+n||0)*100)/100).toFixed(2);return cur()?v+' '+cur():v}
+function num(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n}
+function int(v){var n=parseInt(v,10);return isNaN(n)?null:n}
+function prod(id){return S.products.find(function(p){return p.id===id})}
+function valid(b){return !b.exp||daysTo(b.exp)>=0}
+function stockOf(pid){return S.batches.filter(function(b){return b.pid===pid&&valid(b)}).reduce(function(t,b){return t+b.qty},0)}
+function warnDays(){return int(S.shop&&S.shop.warnDays)||7}
+function canWrite(){return ME.write!==false}
+function sup(id){return S.suppliers.find(function(s){return s.id===id})}
+function cust(id){return S.customers.find(function(c){return c.id===id})}
+function balOf(cid){return S.ledger.reduce(function(t,e){return e.cid!==cid?t:t+(e.type==='payment'?-e.amount:e.amount)},0)}
+function owedTotal(){return S.customers.reduce(function(t,c){var b=balOf(c.id);return t+(b>0.004?b:0)},0)}
+function isCredit(s){return s.pay==='credit'}
+function cashState(day){
+  var cs=S.sales.filter(function(s){return s.day===day&&!isCredit(s)}).reduce(function(t,s){return t+s.total},0);
+  var cp=S.ledger.filter(function(e){return e.type==='payment'&&e.day===day}).reduce(function(t,e){return t+e.amount},0);
+  var po=S.payouts.filter(function(p){return p.day===day}).reduce(function(t,p){return t+p.amount},0);
+  return {cashSales:cs,payments:cp,paidOut:po};
+}
+function lastKept(){var c=S.cashups.filter(function(x){return x.day<today()}).sort(function(a,b){return a.day<b.day?1:-1})[0];return c?(c.kept==null?c.counted:c.kept):0}
+function setMsg(k,t,bad){MSG[k]={t:t,bad:!!bad};schedule()}
+function msgHtml(k){var m=MSG[k];return '<div class="msg '+(m?(m.bad?'bad':'good'):'')+'" role="status">'+(m?esc(m.t):'')+'</div>'}
+function errText(e){var c=e&&e.code;if(window.MM&&c&&/^auth\//.test(c))return MM.niceErr(e);if(c==='permission-denied')return "You don't have permission to change this.";if(e&&e.msg)return 'Not enough in-date stock for '+e.msg+'.';if(c==='invalid_argument')return "You don't have permission to change this.";if(c==='quota_exceeded')return "Storage is full. Export and remove old sales in the Shop tab.";if(c==='resource_exhausted')return "Too many changes at once. Wait a moment and try again.";return "Couldn't save. Check your connection and try again."}
+async function run(key,fn,ok){if(busy)return;busy=true;schedule();try{await fn();if(ok)setMsg(key,ok)}catch(e){setMsg(key,errText(e),true)}finally{busy=false;schedule()}}
+function csvCell(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function csv(rows){return rows.map(function(r){return r.map(csvCell).join(',')}).join('\n')}
+async function saveFile(key,filename,data){if(!dl){setMsg(key,"Saving files isn't available in this view.",true);return false}try{await dl.save({filename:filename,data:data});setMsg(key,'Saved '+filename);return true}catch(e){if(!e||e.code!=='declined')setMsg(key,"Couldn't save the file here.",true);return false}}
+function copyText(key,t){try{navigator.clipboard.writeText(t).then(function(){setMsg(key,'Copied.')},function(){setMsg(key,"Copy isn't allowed here. Select the text and copy it.",true)})}catch(e){setMsg(key,"Copy isn't allowed here. Select the text and copy it.",true)}}
+
+/* ---------- data ---------- */
+function mapDocs(snap){return snap.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})})}
+function listen(q,apply){return q.onSnapshot(function(snap){apply(snap);if(!snap.metadata.fromCache){ready=true;slow=false}schedule()},function(){slow=true;schedule()})}
+function start(){
+  var cutoff=addDays(-KEEP_DAYS);
+  listen(db.collection('products'),function(s){S.products=mapDocs(s).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')})});
+  listen(db.collection('batches'),function(s){S.batches=mapDocs(s)});
+  listen(db.collection('suppliers'),function(s){S.suppliers=mapDocs(s).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')})});
+  listen(db.collection('sales').where('day','>=',cutoff),function(s){S.sales=mapDocs(s).sort(function(a,b){return (b.ts||0)-(a.ts||0)})});
+  listen(db.collection('customers'),function(s){S.customers=mapDocs(s).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')})});
+  listen(db.collection('ledger'),function(s){S.ledger=mapDocs(s)});
+  listen(db.collection('payouts').where('day','>=',cutoff),function(s){S.payouts=mapDocs(s)});
+  listen(db.collection('cashups').where('day','>=',cutoff),function(s){S.cashups=mapDocs(s)});
+  db.doc('settings/shop').onSnapshot(function(s){S.shop=s.exists?s.data():{};schedule()},function(){});
+  setTimeout(function(){if(!ready){slow=true;schedule()}},LOAD_TIMEOUT);
+}
+
+/* ---------- render scheduling (keeps typed values and focus) ---------- */
+var pending=false;
+function schedule(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;render()})}
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.id&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')){F[t.id]=t.value;if(t.id==='q'||t.id==='sq'||t.id==='cq'||t.id==='rr')schedule()}});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id){F[t.id]=t.value;if(t.id==='rr'){range=int(t.value)||7;schedule()}else if(t.id.indexOf('im')===0)schedule()}});
+function clearF(ids){ids.forEach(function(i){delete F[i]})}
+
+/* ---------- selling ---------- */
+function matches(q){q=(q||'').trim().toLowerCase();if(!q)return [];return S.products.filter(function(p){return (p.name||'').toLowerCase().indexOf(q)>-1||(p.barcode&&String(p.barcode).toLowerCase().indexOf(q)>-1)}).slice(0,6)}
+function addToCart(pid){
+  var p=prod(pid);if(!p)return;var have=stockOf(pid);var line=cart.find(function(l){return l.pid===pid});var want=(line?line.qty:0)+1;
+  if(have<want){setMsg('sell',(p.name||'Item')+': only '+have+' in date in stock.',true);return}
+  if(line)line.qty=want;else cart.push({pid:pid,qty:1});
+  MSG.sell=null;schedule();
+}
+function addByQuery(){
+  var q=(F.q||'').trim();if(!q)return;var exact=S.products.find(function(p){return p.barcode&&String(p.barcode)===q});
+  var list=exact?[exact]:matches(q);
+  if(list.length===1){addToCart(list[0].id);delete F.q;schedule()}
+  else if(!list.length){setMsg('sell','No product matches "'+q+'". Add it in the Stock tab.',true)}
+  else{setMsg('sell','Several products match. Tap the one you want.',true)}
+}
+function cartTotal(){return cart.reduce(function(t,l){var p=prod(l.pid);return t+(p?p.price*l.qty:0)},0)}
+function receiptText(s){
+  var w=34,pad=function(a,b){a=String(a);b=String(b);var sp=Math.max(1,w-a.length-b.length);return a+new Array(sp+1).join(' ')+b};
+  var d=new Date(s.ts),L=[];
+  L.push((S.shop.name||'Mini Market').toUpperCase());L.push(d.toLocaleString());L.push(new Array(w+1).join('-'));
+  s.items.forEach(function(i){L.push(pad(i.qty+' x '+i.name,(i.qty*i.price).toFixed(2)))});
+  L.push(new Array(w+1).join('-'));L.push(pad('TOTAL',money(s.total)));
+  if(s.pay==='credit'){L.push('');L.push('ON CREDIT: '+(s.cname||''));if(s.balAfter!=null)L.push(pad('Balance owed',money(s.balAfter)))}
+  if(S.shop.receiptNote){L.push('');L.push(S.shop.receiptNote)}
+  return L.join('\n');
+}
+async function consume(pid,qty){
+  var bs=S.batches.filter(function(b){return b.pid===pid&&valid(b)&&b.qty>0}).sort(function(a,b){return (a.exp||'9999-12-31')<(b.exp||'9999-12-31')?-1:1});
+  var need=qty;
+  for(var i=0;i<bs.length&&need>0;i++){var b=bs[i],t=Math.min(b.qty,need);need-=t;var ref=db.doc('batches/'+b.id);if(b.qty-t<=0)await ref.delete();else await ref.update({qty:b.qty-t})}
+}
+function completeSale(){
+  if(!cart.length)return;
+  var credit=payMode==='credit',ncn=(F.ncn||'').trim(),cid=F.cid||'';
+  if(credit&&!cid&&!ncn)return setMsg('sell','Choose a customer, or type a new name, for a sale on credit.',true);
+  run('sell',async function(){
+    var items=[];
+    for(var i=0;i<cart.length;i++){var l=cart[i],p=prod(l.pid);if(!p)throw {code:'x'};if(stockOf(l.pid)<l.qty){throw {code:'x',msg:p.name}}items.push({pid:p.id,name:p.name,qty:l.qty,price:p.price,cost:p.cost||0})}
+    var cname='';
+    if(credit){
+      if(ncn){var ex=S.customers.find(function(c){return (c.name||'').toLowerCase()===ncn.toLowerCase()});if(ex){cid=ex.id}else{var cref=await db.collection('customers').add({name:ncn,phone:'',ts:Date.now()});cid=cref.id}}
+      var cc=cust(cid);cname=cc?cc.name:ncn;
+    }
+    var sale={day:today(),ts:Date.now(),by:ME.id||'',total:cartTotal(),n:items.reduce(function(t,i){return t+i.qty},0),items:items,pay:credit?'credit':'cash'};
+    if(credit){sale.cid=cid;sale.cname=cname}
+    await db.collection('sales').add(sale);
+    lastSale=Object.assign({},sale,credit?{balAfter:balOf(cid)+sale.total}:{});cart=[];payMode='cash';delete F.ncn;delete F.cid;
+    if(credit)await db.collection('ledger').add({cid:cid,type:'credit',amount:sale.total,day:sale.day,ts:sale.ts,by:sale.by,note:''});
+    for(var j=0;j<items.length;j++)await consume(items[j].pid,items[j].qty);
+  },'Sale recorded.');
+}
+
+/* ---------- stock actions ---------- */
+function findProduct(text){text=(text||'').trim().toLowerCase();if(!text)return null;return S.products.find(function(p){return (p.barcode&&String(p.barcode).toLowerCase()===text)||(p.name||'').toLowerCase()===text})||null}
+function addProduct(){
+  var name=(F.pn||'').trim(),price=num(F.pp),cost=num(F.pc),low=int(F.pl);
+  if(!name||price===null||price<0)return setMsg('addp','Enter a name and a price.',true);
+  var dup=S.products.find(function(p){return (p.name||'').toLowerCase()===name.toLowerCase()||((F.pb||'').trim()&&p.barcode===(F.pb||'').trim())});
+  if(dup)return setMsg('addp',(dup.name||'A product')+' already exists with that name or barcode.',true);
+  run('addp',async function(){await db.collection('products').add({name:name,price:price,cost:cost===null?0:cost,low:low===null?5:low,barcode:(F.pb||'').trim(),supplier:F.ps||'',ts:Date.now()});clearF(['pn','pp','pc','pl','pb','ps'])},'Added '+name+'.');
+}
+function receive(){
+  var p=findProduct(F.rp),q=int(F.rq),exp=F.re||'';
+  if(!p)return setMsg('recv','Pick a product from the list, or scan its barcode.',true);
+  if(!q||q<1)return setMsg('recv','Enter how many units arrived.',true);
+  run('recv',async function(){await db.collection('batches').add({pid:p.id,qty:q,exp:exp,ts:Date.now()});clearF(['rp','rq','re'])},'Added '+q+' × '+p.name+' to stock.');
+}
+function openEdit(id){var p=prod(id);if(!p)return;editing=id;F.e_name=p.name||'';F.e_bar=p.barcode||'';F.e_price=String(p.price);F.e_cost=String(p.cost||0);F.e_low=String(p.low==null?5:p.low);F.e_sup=p.supplier||'';armed='';schedule()}
+function saveEdit(){
+  var p=prod(editing);if(!p)return;var name=(F.e_name||'').trim(),price=num(F.e_price),cost=num(F.e_cost),low=int(F.e_low);
+  if(!name||price===null)return setMsg('edit','Enter a name and a price.',true);
+  run('edit',async function(){await db.doc('products/'+p.id).update({name:name,price:price,cost:cost===null?0:cost,low:low===null?5:low,barcode:(F.e_bar||'').trim(),supplier:F.e_sup||''});editing=''},'Saved.');
+}
+function deleteProduct(id){
+  run('edit',async function(){var bs=S.batches.filter(function(b){return b.pid===id});for(var i=0;i<bs.length;i++)await db.doc('batches/'+bs[i].id).delete();await db.doc('products/'+id).delete();editing='';armed=''},'Product removed.');
+}
+function removeBatch(id){run('bat',async function(){await db.doc('batches/'+id).delete();armed=''},'Batch removed from stock.')}
+
+/* ---------- shop actions ---------- */
+function saveShop(){
+  run('shop',async function(){await db.doc('settings/shop').set({name:(F.sn||'').trim()||'Mini Market',currency:(F.sc||'').trim(),warnDays:int(F.sw)||7,receiptNote:(F.sr||'').trim()})},'Shop details saved.');
+}
+function addSupplier(){
+  var n=(F.supn||'').trim();if(!n)return setMsg('sup','Enter a supplier name.',true);
+  run('sup',async function(){await db.collection('suppliers').add({name:n,phone:(F.supp||'').trim()});clearF(['supn','supp'])},'Added '+n+'.');
+}
+function deleteSupplier(id){run('sup',async function(){await db.doc('suppliers/'+id).delete();armed=''},'Supplier removed.')}
+function salesCsv(list){var r=[['date','time','payment','customer','product','qty','unit price','line total']];list.forEach(function(s){var d=new Date(s.ts);s.items.forEach(function(i){r.push([s.day,d.toTimeString().slice(0,5),isCredit(s)?'credit':'cash',s.cname||'',i.name,i.qty,i.price,(i.qty*i.price).toFixed(2)])})});return csv(r)}
+function exportSales(){saveFile('exp','sales-'+today()+'.csv',salesCsv(S.sales.slice().reverse()))}
+function exportStock(){
+  var r=[['product','barcode','price','cost','in-date stock','low alert','next expiry','supplier']];
+  S.products.forEach(function(p){var ex=S.batches.filter(function(b){return b.pid===p.id&&valid(b)&&b.exp}).map(function(b){return b.exp}).sort()[0]||'';var s=sup(p.supplier);r.push([p.name,p.barcode||'',p.price,p.cost||0,stockOf(p.id),p.low==null?5:p.low,ex,s?s.name:''])});
+  saveFile('exp','stock-'+today()+'.csv',csv(r));
+}
+function exportBackup(){saveFile('exp','shop-backup-'+today()+'.json',JSON.stringify({exported:new Date().toISOString(),shop:S.shop,products:S.products,batches:S.batches,suppliers:S.suppliers,sales:S.sales,customers:S.customers,ledger:S.ledger,payouts:S.payouts,cashups:S.cashups},null,1))}
+function exportLedger(){
+  var r=[['date','customer','type','amount']];
+  S.ledger.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)}).forEach(function(e){var c=cust(e.cid);r.push([e.day,c?c.name:'Removed customer',e.type,e.amount])});
+  r.push([]);r.push(['','Balances now','','']);
+  S.customers.forEach(function(c){r.push(['',c.name,'owes',balOf(c.id).toFixed(2)])});
+  saveFile('exp','credit-'+today()+'.csv',csv(r));
+}
+async function cleanOld(){
+  if(busy)return;busy=true;schedule();
+  try{
+    var cutoff=addDays(-KEEP_DAYS),snap=await db.collection('sales').where('day','<',cutoff).limit(1000).get();
+    if(snap.empty){setMsg('exp','No sales older than '+KEEP_DAYS+' days.');return}
+    var old=mapDocs(snap).sort(function(a,b){return (a.ts||0)-(b.ts||0)});
+    var ok=await saveFile('exp','old-sales-before-'+cutoff+'.csv',salesCsv(old));
+    if(!ok){return}
+    for(var i=0;i<snap.docs.length;i++)await db.doc('sales/'+snap.docs[i].id).delete();
+    setMsg('exp','Removed '+old.length+' old sales after saving them.');
+  }catch(e){setMsg('exp',errText(e),true)}finally{busy=false;armed='';schedule()}
+}
+function oldData(){try{if(localStorage.getItem(importedKey))return null;var o=JSON.parse(localStorage.getItem(oldKey)||'null');if(o&&o.products&&o.products.length)return o}catch(e){}return null}
+function importOld(){
+  var o=oldData();if(!o)return;
+  run('imp',async function(){
+    for(var i=0;i<o.products.length;i++){var p=o.products[i];await db.doc('products/'+p.id).set({name:p.name,price:p.price,cost:0,low:p.low==null?5:p.low,barcode:'',supplier:'',ts:Date.now()})}
+    for(var j=0;j<(o.batches||[]).length;j++){var b=o.batches[j];await db.doc('batches/'+b.id).set({pid:b.pid,qty:b.qty,exp:b.exp||'',ts:Date.now()})}
+    for(var k=0;k<(o.sales||[]).length;k++){var s=o.sales[k];if(s.day<addDays(-KEEP_DAYS))continue;await db.collection('sales').add({day:s.day,ts:s.ts||Date.now(),by:ME.id||'',total:s.total,n:s.qty,items:[{pid:s.pid,name:s.name,qty:s.qty,price:s.qty?s.total/s.qty:s.total,cost:0}]})}
+    try{localStorage.setItem(importedKey,'1')}catch(e){}
+  },'Old data imported.');
+}
+
+/* ---------- views ---------- */
+function gettingStarted(){
+  return '<div class="card"><h2>Set up your shop in three steps</h2><ol class="steps"><li>Open <b>Stock</b> and add your products with a price (and barcode if you have one).</li><li>In <b>Stock</b>, choose Receive stock to enter how many arrived and the expiry date.</li><li>Come back to <b>Sell</b> and ring up your first sale.</li></ol>'+(ME.admin?'':'<p class="mute">Ask the owner to add products first.</p>')+'</div>';
+}
+function vSell(){
+  var h='',td=today(),ts=S.sales.filter(function(s){return s.day===td}),sum=ts.reduce(function(t,s){return t+s.total},0);
+  var crSum=ts.filter(isCredit).reduce(function(t,s){return t+s.total},0);
+  h+='<div class="card"><h2>Sales today</h2><span class="tag">'+esc(money(sum))+'</span><p class="mute" style="margin-top:8px">'+ts.length+' sale'+(ts.length===1?'':'s')+' recorded'+(crSum>0?' · '+esc(money(sum-crSum))+' cash · '+esc(money(crSum))+' on credit':'')+'</p></div>';
+  if(!S.products.length&&ready)return h+gettingStarted();
+  var m=matches(F.q);
+  h+='<div class="card"><h2>Add items</h2><label for="q">Scan a barcode or type a product name</label><div class="row" style="flex-wrap:nowrap"><input id="q" autocomplete="off" inputmode="search" placeholder="e.g. Milk 1 L"><button class="btn" data-act="addq" style="flex:none">Add</button></div>';
+  if('BarcodeDetector' in window)h+='<div class="btnrow"><label class="btn ghost sm" for="photo" style="margin:0;color:var(--ink);cursor:pointer">Scan from photo</label><input id="photo" type="file" accept="image/*" capture="environment" hidden></div>';
+  h+=m.length?'<div style="margin-top:8px">'+m.map(function(p){var st=stockOf(p.id);return '<div class="item"><div><b>'+esc(p.name)+'</b><div class="mute">'+esc(money(p.price))+' · '+st+' in stock</div></div><button class="btn sm" data-act="add" data-id="'+esc(p.id)+'"'+(st<1?' disabled':'')+'>Add</button></div>'}).join('')+'</div>':'';
+  h+=msgHtml('sell')+'</div>';
+  h+='<div class="card"><h2>Current sale</h2>';
+  if(!cart.length)h+='<p class="empty">No items yet. Scan a barcode or search above.</p>';
+  else{
+    h+=cart.map(function(l){var p=prod(l.pid);if(!p)return '';return '<div class="item"><div><b>'+esc(p.name)+'</b><div class="mute">'+esc(money(p.price))+' each</div></div><div class="qty"><button data-act="dec" data-id="'+esc(l.pid)+'" aria-label="One less">−</button><span>'+l.qty+'</span><button data-act="inc" data-id="'+esc(l.pid)+'" aria-label="One more">+</button></div><b class="right">'+esc(money(p.price*l.qty))+'</b></div>'}).join('');
+    h+='<div class="item"><b>Total</b><b style="font-size:1.25rem">'+esc(money(cartTotal()))+'</b></div>';
+    h+='<div class="btnrow" style="margin-top:12px"><button class="btn sm'+(payMode==='cash'?'':' ghost')+'" data-act="pm" data-v="cash">Cash</button><button class="btn sm'+(payMode==='credit'?'':' ghost')+'" data-act="pm" data-v="credit">On credit</button></div>';
+    if(payMode==='credit')h+='<label for="cid">Customer</label><select id="cid"><option value="">Choose a customer</option>'+S.customers.map(function(c){var b=balOf(c.id);return '<option value="'+esc(c.id)+'">'+esc(c.name)+(b>0.004?' (owes '+esc(money(b))+')':'')+'</option>'}).join('')+'</select><label for="ncn">Or add a new customer</label><input id="ncn" autocomplete="off" placeholder="Name">';
+    h+='<div class="btnrow"><button class="btn" style="flex:1" data-act="pay"'+(busy||!canWrite()?' disabled':'')+'>Complete sale</button><button class="btn ghost" data-act="clear">Clear</button></div>';
+  }
+  h+='</div>';
+  if(lastSale)h+='<div class="card"><h2>Last receipt</h2><pre class="receipt" id="rcpt">'+esc(receiptText(lastSale))+'</pre><div class="btnrow"><button class="btn ghost sm" data-act="copyrc">Copy</button><button class="btn ghost sm" data-act="saverc">Save as text file</button></div>'+msgHtml('rc')+'</div>';
+  if(ts.length){
+    h+='<div class="card"><h2>Today\'s sales</h2>'+ts.slice(0,10).map(function(s){var t=new Date(s.ts).toTimeString().slice(0,5);var who=names[s.by]||'';return '<div class="item"><div><b>'+esc(s.items.map(function(i){return i.qty+' × '+i.name}).join(', '))+'</b><div class="mute">'+t+(who?' · '+esc(who):'')+(isCredit(s)?' · <span class="chip amber">Credit: '+esc(s.cname||'')+'</span>':'')+'</div></div><b class="right">'+esc(money(s.total))+'</b></div>'}).join('')+(ts.length>10?'<p class="mute">Showing the latest 10 of '+ts.length+'.</p>':'')+'</div>';
+  }
+  return h;
+}
+function supplierOptions(sel){return '<option value="">No supplier</option>'+S.suppliers.map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===sel?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')}
+function vStock(){
+  var al=expAlerts(),h='<div class="btnrow" style="margin:0 0 12px"><button class="btn sm'+(stockView==='items'?'':' ghost')+'" data-act="sv" data-v="items">Products</button><button class="btn sm'+(stockView==='exp'?'':' ghost')+'" data-act="sv" data-v="exp">Expiry'+(al?' ('+al+')':'')+'</button></div>';
+  if(stockView==='exp')return h+vExp();
+  if(ME.admin){
+    h+='<div class="card"><h2>Add a product</h2><label for="pn">Name</label><input id="pn" placeholder="e.g. Milk 1 L"><div class="row"><div><label for="pb">Barcode (optional)</label><input id="pb" inputmode="numeric" autocomplete="off"></div><div><label for="ps">Supplier</label><select id="ps">'+supplierOptions('')+'</select></div></div><div class="row"><div><label for="pp">Selling price</label><input id="pp" inputmode="decimal"></div><div><label for="pc">Cost price (optional)</label><input id="pc" inputmode="decimal"></div><div><label for="pl">Low-stock alert at</label><input id="pl" inputmode="numeric" placeholder="5"></div></div><button class="btn full" data-act="addp"'+(busy?' disabled':'')+'>Save product</button>'+msgHtml('addp')+'</div>';
+  }
+  if(S.products.length){
+    h+='<div class="card"><h2>Receive stock</h2><label for="rp">Product (type a name or scan the barcode)</label><input id="rp" list="plist" autocomplete="off"><datalist id="plist">'+S.products.map(function(p){return '<option value="'+esc(p.name)+'">'+esc(p.barcode||'')+'</option>'}).join('')+'</datalist><div class="row"><div><label for="rq">Units received</label><input id="rq" inputmode="numeric"></div><div><label for="re">Expiry date (leave empty if none)</label><input id="re" type="date"></div></div><button class="btn full" data-act="recv"'+(busy?' disabled':'')+'>Add to stock</button>'+msgHtml('recv')+'</div>';
+  }
+  var q=(F.sq||'').trim().toLowerCase(),list=S.products.filter(function(p){return !q||(p.name||'').toLowerCase().indexOf(q)>-1||(p.barcode&&String(p.barcode).indexOf(q)>-1)});
+  h+='<div class="card"><h2>Products and stock</h2><input id="sq" placeholder="Search products" aria-label="Search products">';
+  if(!S.products.length)h+=ready?'<p class="empty">No products yet.'+(ME.admin?' Add your first one above, or import a spreadsheet in the Shop tab.':' Ask the owner to add products.')+'</p>':'<p class="empty">Loading…</p>';
+  else if(!list.length)h+='<p class="empty">Nothing matches "'+esc(F.sq)+'".</p>';
+  else h+='<div style="margin-top:6px">'+list.map(function(p){
+    var st=stockOf(p.id),low=st<=(p.low==null?5:p.low),s=sup(p.supplier);
+    var row='<div class="item"><div><b>'+esc(p.name)+'</b><div class="mute">'+esc(money(p.price))+(p.barcode?' · '+esc(p.barcode):'')+(s?' · '+esc(s.name):'')+'</div></div><div class="right"><b class="'+(low?'red':'')+'" style="font-size:1.15rem">'+st+'</b>'+(low?'<div><span class="chip red">'+(st===0?'Out of stock':'Low stock')+'</span></div>':'')+(ME.admin?'<div><button class="btn ghost sm" style="margin-top:6px" data-act="edit" data-id="'+esc(p.id)+'">Edit</button></div>':'')+'</div></div>';
+    if(editing===p.id)row+='<div class="card" style="background:var(--field)"><label for="e_name">Name</label><input id="e_name"><div class="row"><div><label for="e_bar">Barcode</label><input id="e_bar"></div><div><label for="e_sup">Supplier</label><select id="e_sup">'+supplierOptions(F.e_sup||p.supplier)+'</select></div></div><div class="row"><div><label for="e_price">Selling price</label><input id="e_price" inputmode="decimal"></div><div><label for="e_cost">Cost price</label><input id="e_cost" inputmode="decimal"></div><div><label for="e_low">Low-stock alert</label><input id="e_low" inputmode="numeric"></div></div><div class="btnrow"><button class="btn sm" data-act="saveedit">Save</button><button class="btn ghost sm" data-act="canceledit">Cancel</button><button class="btn danger sm" data-act="delp" data-id="'+esc(p.id)+'">'+(armed==='p'+p.id?'Tap again to delete':'Delete product')+'</button></div>'+msgHtml('edit')+'</div>';
+    return row;
+  }).join('')+'</div>';
+  return h+'</div>';
+}
+function vExp(){
+  var bs=S.batches.filter(function(b){return b.exp}).sort(function(a,b){return a.exp<b.exp?-1:1}),wd=warnDays(),risk=0;
+  var h='<div class="card"><h2>Batches by expiry date</h2>';
+  if(!bs.length)h+='<p class="empty">No batches with an expiry date yet. Add them with Receive stock in the Stock tab.</p>';
+  else h+=bs.map(function(b){
+    var p=prod(b.pid),d=daysTo(b.exp),c=d<0?'red':d<=wd?'amber':'ok',t=d<0?'Expired '+(-d)+' d ago':d===0?'Expires today':d<=wd?'Expires in '+d+' d':d+' d left';
+    if(d<=wd&&p)risk+=b.qty*(p.cost||p.price);
+    return '<div class="item"><div><b>'+esc(p?p.name:'Removed product')+'</b><div class="mute">'+b.qty+' units · '+esc(b.exp)+'</div></div><div class="right"><span class="chip '+c+'">'+t+'</span>'+(d<0?'<div><button class="btn ghost sm" style="margin-top:6px" data-act="rmb" data-id="'+esc(b.id)+'">'+(armed==='b'+b.id?'Tap again to remove':'Remove')+'</button></div>':'')+'</div></div>';
+  }).join('');
+  h+=msgHtml('bat')+'</div>';
+  if(risk>0&&ME.admin)h+='<div class="banner">Stock at or near expiry is worth about '+esc(money(risk))+' at cost. Discount it or take it off the shelf.</div>';
+  return h;
+}
+function rangeStart(){return range<=1?today():addDays(-(range-1))}
+function vReports(){
+  if(!ME.admin)return '<div class="card"><h2>Reports</h2><p class="empty">Reports are for the owner.</p></div>';
+  var st=rangeStart(),ss=S.sales.filter(function(s){return s.day>=st});
+  var rev=0,items=0,profit=0,cr=0,lines={},byDay={};
+  ss.forEach(function(s){rev+=s.total;if(isCredit(s))cr+=s.total;byDay[s.day]=(byDay[s.day]||0)+s.total;s.items.forEach(function(i){items+=i.qty;profit+=(i.price-(i.cost||0))*i.qty;var l=lines[i.name]||(lines[i.name]={q:0,r:0});l.q+=i.qty;l.r+=i.qty*i.price})});
+  var h='<div class="card"><h2>Sales report</h2><label for="rr">Period</label><select id="rr"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="180">Last 180 days</option></select>';
+  h+='<div class="stats" style="margin-top:12px"><div class="stat"><span class="mute">Revenue</span><b>'+esc(money(rev))+'</b></div><div class="stat"><span class="mute">Sales</span><b>'+ss.length+'</b></div><div class="stat"><span class="mute">Items sold</span><b>'+items+'</b></div><div class="stat"><span class="mute">Estimated profit</span><b>'+esc(money(profit))+'</b></div><div class="stat"><span class="mute">Sold on credit</span><b>'+esc(money(cr))+'</b></div><div class="stat"><span class="mute">Owed to you now</span><b>'+esc(money(owedTotal()))+'</b></div></div><p class="mute">Profit uses the cost price on each product. Products without a cost count their full price as profit.</p></div>';
+  var days=[],n=Math.max(1,range);for(var i=n-1;i>=0;i--){var dd=addDays(-i);days.push({d:dd,v:byDay[dd]||0})}
+  if(range>1&&rev>0)h+='<div class="card"><h2>Revenue per day</h2>'+chart(days)+'</div>';
+  var top=Object.keys(lines).sort(function(a,b){return lines[b].q-lines[a].q}).slice(0,8);
+  h+='<div class="card"><h2>Best sellers</h2>'+(top.length?top.map(function(k){return '<div class="item"><span>'+esc(k)+'</span><b>'+lines[k].q+' sold · '+esc(money(lines[k].r))+'</b></div>'}).join(''):'<p class="empty">No sales in this period.</p>')+'</div>';
+  var cu=S.cashups.filter(function(c){return c.day>=st}),dsum=cu.reduce(function(t,c){return t+(c.diff||0)},0);
+  h+='<div class="card"><h2>Till check</h2>'+(cu.length?'<p>'+cu.length+' day'+(cu.length===1?'':'s')+' closed. Total difference: '+diffChip(dsum)+'</p>':'<p class="empty">No days closed in this period.</p>')+'</div>';
+  var sv=0,rv=0;S.products.forEach(function(p){var s=stockOf(p.id);sv+=s*(p.cost||0);rv+=s*p.price});
+  h+='<div class="card"><h2>Stock value</h2><div class="stats"><div class="stat"><span class="mute">At cost</span><b>'+esc(money(sv))+'</b></div><div class="stat"><span class="mute">At selling price</span><b>'+esc(money(rv))+'</b></div></div></div>';
+  var re=S.products.filter(function(p){return stockOf(p.id)<=(p.low==null?5:p.low)});
+  h+='<div class="card"><h2>Reorder list</h2>';
+  if(!re.length)h+='<p class="empty">Nothing is low on stock.</p>';
+  else{
+    var groups={};re.forEach(function(p){var k=p.supplier||'';(groups[k]||(groups[k]=[])).push(p)});
+    Object.keys(groups).forEach(function(k){
+      var s=sup(k),txt=groups[k].map(function(p){var need=Math.max(1,(p.low==null?5:p.low)*2-stockOf(p.id));return need+' × '+p.name}).join('\n');
+      h+='<h3>'+esc(s?s.name:'No supplier set')+(s&&s.phone?' · '+esc(s.phone):'')+'</h3><pre class="receipt" style="margin:0 0 6px">'+esc(txt)+'</pre><button class="btn ghost sm" data-act="copyorder" data-id="'+esc(k)+'">Copy order</button>';
+    });
+    h+='<p class="mute" style="margin-top:10px">Suggested quantity brings each item back to twice its low-stock alert.</p>'+msgHtml('ord');
+  }
+  return h+'</div>';
+}
+function chart(days){
+  var W=640,H=210,L=56,B=30,T=12,R=10,max=Math.max.apply(null,days.map(function(x){return x.v}))||1;
+  var mag=Math.pow(10,Math.floor(Math.log10(max))),nice=Math.ceil(max/mag)*mag;if(nice/mag<=1.5)nice=Math.ceil(max/(mag/2))*(mag/2);
+  var pw=W-L-R,ph=H-T-B,bw=pw/days.length,gap=Math.min(2,bw*.2),s='<div class="scroll"><svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Revenue per day">';
+  [0,.5,1].forEach(function(f){var y=T+ph-ph*f;s+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(nice*f)+'</text>'});
+  days.forEach(function(x,i){var h=ph*x.v/nice,xx=L+i*bw+gap/2,w=Math.max(1,bw-gap);if(x.v>0)s+='<path class="bar" d="M'+xx+' '+(T+ph)+'V'+(T+ph-h+Math.min(4,h))+'Q'+xx+' '+(T+ph-h)+' '+(xx+Math.min(4,w/2))+' '+(T+ph-h)+'H'+(xx+w-Math.min(4,w/2))+'Q'+(xx+w)+' '+(T+ph-h)+' '+(xx+w)+' '+(T+ph-h+Math.min(4,h))+'V'+(T+ph)+'Z"><title>'+esc(x.d)+': '+esc(money(x.v))+'</title></path>'});
+  s+='<text x="'+L+'" y="'+(H-6)+'">'+esc(days[0].d.slice(5))+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+esc(days[days.length-1].d.slice(5))+'</text></svg></div>';
+  return s;
+}
+function cashCard(){
+  var st=(window.MM&&MM.staff)||[];
+  return '<div class="card"><h2>Cashiers</h2><p class="mute">A cashier signs in on their own phone with the email and password you set here. Cashiers can sell, record credit and payments, receive stock and count the till. Only you can change prices, products and suppliers or see reports.</p>'+
+  (st.length?st.map(function(s){return '<div class="item"><div><b>'+esc(s.name||'Cashier')+'</b><div class="mute">'+esc(s.email||'')+'</div></div><button class="btn ghost sm" data-act="delcash" data-id="'+esc(s.uid)+'">'+(armed==='k'+s.uid?'Tap again to remove':'Remove')+'</button></div>'}).join(''):'<p class="empty">No cashiers yet.</p>')+
+  '<h3>Add a cashier</h3><div class="row"><div><label for="kc_n">Name</label><input id="kc_n"></div><div><label for="kc_e">Email</label><input id="kc_e" type="email" inputmode="email" autocapitalize="none"></div></div><label for="kc_p">Password (at least 6 characters)</label><input id="kc_p" type="text" autocapitalize="none" autocomplete="off"><button class="btn" data-act="addcash"'+(busy?' disabled':'')+'>Add cashier</button>'+msgHtml('cash')+'<p class="mute">To stop someone using the app, tap Remove.</p></div>';
+}
+function addCashier(){
+  var n=(F.kc_n||'').trim(),e=(F.kc_e||'').trim(),p=F.kc_p||'';
+  if(!n||!e||p.length<6)return setMsg('cash','Enter a name, an email and a password of at least 6 characters.',true);
+  run('cash',async function(){await MM.addCashier(n,e,p);F.kc_n='';F.kc_e='';F.kc_p=''},'Cashier added. Give them this email and password.');
+}
+async function restoreBackup(f){
+  try{
+    setMsg('rst','Reading the backup…');
+    var o=JSON.parse(await f.text());if(!o||typeof o!=='object'||!o.products)throw 0;
+    var cols=['products','suppliers','customers','batches','sales','ledger','payouts','cashups'],jobs=[];
+    cols.forEach(function(c){(o[c]||[]).forEach(function(d){if(d&&d.id){var x=Object.assign({},d);delete x.id;jobs.push(['/'+c+'/'+d.id,x])}})});
+    if(o.shop&&typeof o.shop==='object'&&Object.keys(o.shop).length)jobs.push(['settings/shop',o.shop]);
+    for(var i=0;i<jobs.length;i+=15){
+      await Promise.all(jobs.slice(i,i+15).map(function(j){return retry(function(){return db.doc(j[0].replace(/^\//,'')).set(j[1])})}));
+      setMsg('rst','Restoring… '+Math.min(i+15,jobs.length)+' of '+jobs.length);
+    }
+    setMsg('rst','Restored '+jobs.length+' records from the backup.');
+  }catch(e){setMsg('rst',"This doesn't look like a backup file from this app.",true)}
+}
+function restoreCard(){return '<div class="card"><h2>Restore a backup</h2><p class="mute">Choose a full backup file (.json) saved earlier. Existing records with the same ID are replaced. Use this once to move your data from the older web version.</p><div class="btnrow"><label class="btn ghost" for="bkfile" style="margin:0;cursor:pointer;display:inline-block">Choose backup file</label><input id="bkfile" type="file" hidden></div>'+msgHtml('rst')+'</div>'}
+function vShop(){
+  var h='';
+  if(!ME.admin)return '<div class="card"><h2>'+esc(S.shop.name||'Mini Market')+'</h2><p class="mute">Shop settings are for the owner. You are signed in as a cashier'+(ME.name?' ('+esc(ME.name)+')':'')+'.</p></div>';
+  h+='<div class="card"><h2>Shop details</h2><label for="sn">Shop name</label><input id="sn"><div class="row"><div><label for="sc">Currency label (e.g. ETB)</label><input id="sc"></div><div><label for="sw">Warn about expiry within (days)</label><input id="sw" inputmode="numeric"></div></div><label for="sr">Line at the bottom of receipts</label><input id="sr" placeholder="Thank you for shopping with us"><button class="btn full" data-act="saveshop"'+(busy?' disabled':'')+'>Save details</button>'+msgHtml('shop')+'</div>';
+  h+=impCard();h+=restoreCard();
+  h+='<div class="card"><h2>Suppliers</h2>'+(S.suppliers.length?S.suppliers.map(function(s){return '<div class="item"><div><b>'+esc(s.name)+'</b><div class="mute">'+esc(s.phone||'No phone')+'</div></div><button class="btn ghost sm" data-act="dels" data-id="'+esc(s.id)+'">'+(armed==='s'+s.id?'Tap again to delete':'Delete')+'</button></div>'}).join(''):'<p class="empty">No suppliers yet.</p>')+'<div class="row"><div><label for="supn">Name</label><input id="supn"></div><div><label for="supp">Phone</label><input id="supp" inputmode="tel"></div></div><button class="btn full" data-act="adds">Add supplier</button>'+msgHtml('sup')+'</div>';
+  h+=cashCard();
+  h+='<div class="card"><h2>Backup and export</h2><p class="mute">Data is stored online and shared across your devices. Keep a file copy too.</p><div class="btnrow"><button class="btn ghost" data-act="expsales">Sales (CSV)</button><button class="btn ghost" data-act="expstock">Stock (CSV)</button><button class="btn ghost" data-act="expledger">Credit (CSV)</button><button class="btn ghost" data-act="expall">Full backup (JSON)</button></div><h3>Free up space</h3><p class="mute">Sales older than '+KEEP_DAYS+' days are saved to a file, then removed.</p><button class="btn ghost" data-act="clean"'+(busy?' disabled':'')+'>Save and remove old sales</button>'+msgHtml('exp')+'</div>';
+  if(oldData()&&!S.products.length)h+='<div class="card"><h2>Import from the earlier version</h2><p>Products, stock and sales you entered before are still saved in this browser. Bring them into the shared shop data.</p><button class="btn" data-act="imp"'+(busy?' disabled':'')+'>Import now</button>'+msgHtml('imp')+'</div>';
+  return h;
+}
+
+/* ---------- spreadsheet import ---------- */
+var IMP_FIELDS=[['name','Product name',true],['price','Selling price',true],['qty','Quantity in stock',false],['exp','Expiry date',false],['barcode','Barcode',false],['cost','Cost price',false],['supplier','Supplier',false],['low','Low-stock alert',false]];
+function cellStr(v){if(v instanceof Date)return ymd(new Date(v.getTime()+12*36e5));return String(v==null?'':v).trim()}
+function numLoose(s){s=String(s==null?'':s).replace(/\s/g,'');if(s==='')return null;s=s.replace(/[A-Za-z]+$/,'').replace(/^[A-Za-z]+/,'');if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');return num(s)}
+function dstr(y,m,d){y=+y;m=+m;d=+d;if(m<1||m>12||d<1||d>31)return null;return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function parseDate(v,mdy){
+  if(v===''||v==null)return '';
+  if(v instanceof Date)return new Date(v.getTime()+12*36e5).toISOString().slice(0,10);
+  if(typeof v==='number'){return (v>20000&&v<80000)?new Date((Math.floor(v)-25569)*864e5).toISOString().slice(0,10):null}
+  var s=String(v).trim();if(s==='')return '';var m;
+  if((m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/)))return dstr(m[1],m[2],m[3]);
+  if((m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/))){var a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;var d=mdy?b:a,mo=mdy?a:b;if(mo>12&&d<=12){var t=d;d=mo;mo=t}return dstr(y,mo,d)}
+  if(/^\d{5}$/.test(s))return parseDate(+s,mdy);
+  return null;
+}
+function parseCsv(t){
+  t=t.replace(/^﻿/,'');var first=t.split(/\r?\n/)[0]||'',d=[',',';','\t'].sort(function(a,b){return first.split(b).length-first.split(a).length})[0];
+  var rows=[],row=[],cell='',q=false;
+  for(var i=0;i<t.length;i++){var c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"')q=true;
+    else if(c===d){row.push(cell);cell=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}
+    else cell+=c;
+  }
+  if(cell!==''||row.length){row.push(cell);rows.push(row)}
+  return rows;
+}
+function loadXlsx(){return new Promise(function(res,rej){if(window.XLSX)return res(window.XLSX);var s=document.createElement('script');s.src='xlsx.full.min.js';s.onload=function(){window.XLSX?res(window.XLSX):rej(new Error('x'))};s.onerror=function(){rej(new Error('x'))};document.head.appendChild(s)})}
+function impErr(code,msg){var e=new Error(msg);e.imp=code;return e}
+function jsonRows(v){
+  if(v&&!Array.isArray(v)){var k=Object.keys(v).filter(function(x){return Array.isArray(v[x])});if(k.length)v=v[k[0]];else v=[v]}
+  if(!Array.isArray(v)||!v.length)throw impErr('empty','No list of products found in this file.');
+  if(Array.isArray(v[0]))return v;
+  var heads=[];v.forEach(function(o){if(o&&typeof o==='object')Object.keys(o).forEach(function(k){if(heads.indexOf(k)<0)heads.push(k)})});
+  return [heads].concat(v.map(function(o){return heads.map(function(k){var x=o&&o[k];return x==null?'':(typeof x==='object'?JSON.stringify(x):x)})}));
+}
+async function readPhoto(file){
+  if(!sample||!photoOk)throw impErr('nophoto','Reading photos needs Claude, and it is not available here. Type or export the list into Excel or CSV instead.');
+  var out=await sample.json('This image is a photo or screenshot of a product or stock list from a small shop. Read every product row. Reply with only a JSON array. Each item is an object with these keys: name (text), price (selling price, number), qty (quantity in stock, number), exp (expiry date as YYYY-MM-DD, or empty), barcode (text, or empty), cost (cost price, number, or empty), supplier (text, or empty), low (low-stock alert number, or empty). Use empty text for anything not written in the image. Do not guess values. Example: [{"name":"Milk 1 L","price":60,"qty":24,"exp":"2026-12-20","barcode":"","cost":45,"supplier":"","low":""}]',{images:[file],modelTier:'default'});
+  if(!Array.isArray(out)||!out.length)throw impErr('empty','No products were found in the image.');
+  var keys=['name','price','qty','exp','barcode','cost','supplier','low'],labels=['Name','Price','Quantity','Expiry','Barcode','Cost','Supplier','Low'];
+  return [labels].concat(out.map(function(o){return keys.map(function(k){var x=o&&o[k];return x==null?'':x})}));
+}
+async function readSheet(file){
+  var n=(file.name||'').toLowerCase(),t=file.type||'';
+  if(/\.(png|jpe?g|webp|gif)$/.test(n)||/^image\/(png|jpeg|webp|gif)$/.test(t))return readPhoto(file);
+  if(/^image\//.test(t)||/\.(heic|heif|bmp|tiff?|avif)$/.test(n))throw impErr('img','This photo type is not supported. Use a JPG or PNG photo or screenshot.');
+  if(/\.(pdf|docx?|pages|rtf)$/.test(n))throw impErr('doc','Word and PDF files cannot be read here. Open it, copy the table into Excel and save it, or take a screenshot of it and choose the picture.');
+  if(/\.(csv|tsv|txt|tab)$/.test(n))return parseCsv(await file.text());
+  if(/\.json$/.test(n)||/json/.test(t)){var j;try{j=JSON.parse(await file.text())}catch(e){throw impErr('json','This JSON file is not valid.')}return jsonRows(j)}
+  var buf=await file.arrayBuffer(),X=await loadXlsx();
+  try{var wb=X.read(buf,{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]];
+    var rows=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+    if(rows.length&&rows.some(function(r){return r.length>1}))return rows;
+    if(rows.length)return parseCsv(new TextDecoder().decode(buf));
+  }catch(e){}
+  try{var txt=new TextDecoder('utf-8',{fatal:true}).decode(buf);if(txt.indexOf('\u0000')<0)return parseCsv(txt)}catch(e){}
+  throw impErr('unknown','This kind of file cannot be read as a product list.');
+}
+function autoMap(headers){
+  var pats={cost:/cost|buy|purchase|wholesale|landed/,exp:/expir|\bexp\b|best before|use by/,barcode:/barcode|bar code|\bsku\b|\bean\b|\bupc\b|\bcode\b/,supplier:/suppl|vendor/,low:/low|\bmin\b|reorder|alert|threshold/,qty:/qty|quantity|\bstock\b|on hand|units|balance|count|remaining/,price:/price|selling|\bsale\b|retail|\brate\b/,name:/name|product|item|descr|goods|article/};
+  var used={},map={};
+  ['cost','exp','barcode','supplier','low','qty','price','name'].forEach(function(f){for(var i=0;i<headers.length;i++){if(used[i])continue;if(pats[f].test(String(headers[i]).toLowerCase())){map[f]=i;used[i]=1;return}}});
+  return map;
+}
+async function loadImpFile(f){
+  try{
+    setMsg('impf',/\.(png|jpe?g|webp|gif)$/i.test(f.name)?'Reading the photo with Claude. This can take up to a minute…':'Reading '+f.name+'…');
+    var rows=await readSheet(f);
+    rows=rows.filter(function(r){return r.some(function(c){return String(c==null?'':c).trim()!==''})});
+    var cnt=function(r){return r.filter(function(c){return String(c==null?'':c).trim()!==''}).length};
+    var head=rows.slice(0,10),maxc=Math.max.apply(null,head.map(cnt)),hi=0;
+    for(var i=0;i<head.length;i++){if(cnt(head[i])>=Math.max(2,Math.ceil(maxc*0.6))){hi=i;break}}
+    var headers=(rows[hi]||[]).map(cellStr),data=rows.slice(hi+1);
+    if(!data.length){IMP=null;setMsg('impf','The file has no product rows under the headings.',true);return}
+    var am=autoMap(headers);
+    IMP={file:f.name,headers:headers,rows:data.slice(0,2000),total:data.length};
+    IMP_FIELDS.forEach(function(fl){var k='im_'+fl[0];if(am[fl[0]]!=null)F[k]=String(am[fl[0]]);else delete F[k]});
+    setMsg('impf','Read '+data.length+' rows from '+f.name+'. Check the column choices below.');
+  }catch(x){IMP=null;var em=x&&x.imp?x.message:(x&&x.code==='not_granted'?'Claude was not allowed to read the photo. Choose an Excel or CSV file instead.':(x&&x.code==='rate_limited'?'Too many requests. Try again in a minute.':(x&&x.code==='invalid_json'?'Claude could not turn the photo into a list. Try a clearer, closer photo.':"Couldn't read "+f.name+". Try saving it as Excel or CSV, or take a photo of the list and choose the picture.")));setMsg('impf',em,true)}
+}
+function impMap(){var m={};IMP_FIELDS.forEach(function(f){var v=F['im_'+f[0]];if(v!==undefined&&v!==''&&!isNaN(+v))m[f[0]]=+v});return m}
+function impItems(){
+  var res={items:[],skipped:0,bad:0};if(!IMP)return res;
+  var m=impMap(),mdy=F.imf==='mdy';
+  IMP.rows.forEach(function(r){
+    function g(f){return m[f]==null?'':r[m[f]]}
+    var name=cellStr(g('name')),price=numLoose(cellStr(g('price')));
+    if(!name||price===null||price<0){res.skipped++;return}
+    var exp=parseDate(g('exp'),mdy);if(exp===null){res.bad++;exp=''}
+    var cost=numLoose(cellStr(g('cost'))),low=int(cellStr(g('low')));
+    res.items.push({name:name,price:price,cost:cost===null?0:cost,qty:Math.max(0,int(cellStr(g('qty')))||0),exp:exp,barcode:cellStr(g('barcode')),supplier:cellStr(g('supplier')),low:low});
+  });
+  var mg={},out=[];res.merged=0;
+  res.items.forEach(function(it){var k=it.name.toLowerCase()+'|'+it.barcode+'|'+it.exp;if(mg[k]){mg[k].qty+=it.qty;mg[k].price=it.price;if(it.cost)mg[k].cost=it.cost;res.merged++}else{mg[k]=it;out.push(it)}});
+  res.items=out;return res;
+}
+async function retry(fn){for(var t=0;;t++){try{return await fn()}catch(e){if(t<3&&e&&(e.code==='resource_exhausted'||e.code==='unavailable')){await new Promise(function(r){setTimeout(r,1200*(t+1))});continue}throw e}}}
+function runImport(){
+  var r=impItems();if(!r.items.length)return setMsg('impf','Nothing to import. Check the column choices.',true);
+  var mode=F.imm||'skip',added=0,updated=0,skipped=0,stock=0,fresh={},byName={},byBar={},sups={};
+  S.products.forEach(function(p){byName[(p.name||'').toLowerCase()]=p;if(p.barcode)byBar[String(p.barcode)]=p});
+  S.suppliers.forEach(function(s){sups[(s.name||'').toLowerCase()]=s.id});
+  run('impf',async function(){
+    for(var i=0;i<r.items.length;i++){
+      var it=r.items[i],ex=(it.barcode&&byBar[it.barcode])||byName[it.name.toLowerCase()],sid='',pid;
+      if(it.supplier){var k=it.supplier.toLowerCase();if(!(k in sups)){var sr=await retry(function(){return db.collection('suppliers').add({name:it.supplier,phone:''})});sups[k]=sr.id}sid=sups[k]}
+      if(ex&&!fresh[ex.id]){
+        if(mode==='skip'){skipped++;continue}
+        pid=ex.id;var up={price:it.price};if(it.cost)up.cost=it.cost;if(it.barcode&&!ex.barcode)up.barcode=it.barcode;if(sid)up.supplier=sid;if(it.low!=null)up.low=it.low;
+        await retry(function(){return db.doc('products/'+pid).update(up)});updated++;
+      }else if(ex){pid=ex.id}
+      else{
+        var pr=await retry(function(){return db.collection('products').add({name:it.name,price:it.price,cost:it.cost,low:it.low==null?5:it.low,barcode:it.barcode,supplier:sid,ts:Date.now()})});
+        pid=pr.id;added++;fresh[pid]=1;var rec={id:pid,name:it.name,barcode:it.barcode};byName[it.name.toLowerCase()]=rec;if(it.barcode)byBar[it.barcode]=rec;
+      }
+      if(it.qty>0){await retry(function(){return db.collection('batches').add({pid:pid,qty:it.qty,exp:it.exp,ts:Date.now()})});stock++}
+      if(i%10===9)setMsg('impf','Importing… '+(i+1)+' of '+r.items.length);
+    }
+    IMP=null;
+    setMsg('impf','Done: '+added+' products added'+(updated?', '+updated+' updated':'')+(skipped?', '+skipped+' skipped because they already exist':'')+', '+stock+' stock lines added.');
+  },'');
+}
+function impTemplate(){saveFile('impf','stock-import-example.csv',csv([['Name','Barcode','Selling price','Cost price','Quantity','Expiry date','Supplier','Low-stock alert'],['Milk 1 L','6001234567890','60','45','24','2026-12-20','Dairy Co','6'],['Bread','','25','18','10','2026-12-14','Local bakery','10'],['Soap','6009876543210','35','25','40','','Wholesale Ltd','8']]))}
+function impCard(){
+  var h='<div class="card"><h2>Import your stock list</h2><p class="mute">Choose any file with your products: Excel, CSV, JSON or text'+(photoOk?', or a photo or screenshot of a list':'')+'. The first sheet is used. Word and PDF files must be copied into Excel first. If you have no file ready, download the example and fill it in.</p><div class="btnrow"><label class="btn" for="impfile" style="margin:0;cursor:pointer;display:inline-block">Choose file</label><input id="impfile" type="file" hidden><button class="btn ghost" data-act="imptemplate">Download example file</button></div>'+msgHtml('impf');
+  if(IMP){
+    var opts='<option value="">Not in my file</option>'+IMP.headers.map(function(x,i){return '<option value="'+i+'">'+esc(x||('Column '+(i+1)))+'</option>'}).join('');
+    h+='<h3>'+esc(IMP.file)+': match your columns</h3><div class="row">'+IMP_FIELDS.map(function(f){return '<div><label for="im_'+f[0]+'">'+f[1]+(f[2]?' (needed)':'')+'</label><select id="im_'+f[0]+'">'+opts+'</select></div>'}).join('')+'</div>';
+    h+='<div class="row"><div><label for="imf">Dates in your file are written as</label><select id="imf"><option value="dmy">Day/Month/Year (14/12/2026)</option><option value="mdy">Month/Day/Year (12/14/2026)</option></select></div><div><label for="imm">If a product already exists</label><select id="imm"><option value="skip">Skip it</option><option value="update">Update its price and add the stock</option></select></div></div>';
+    var r=impItems();
+    h+='<p style="margin-top:10px"><b>'+r.items.length+'</b> products ready'+(r.skipped?' · '+r.skipped+' rows skipped (no name or price)':'')+(r.bad?' · '+r.bad+' expiry dates could not be read and will be left empty':'')+(r.merged?' · '+r.merged+' repeated rows were added together into one product':'')+'</p>';
+    if(IMP.total>IMP.rows.length)h+='<p class="mute">Only the first '+IMP.rows.length+' rows are used. Split the file to import the rest.</p>';
+    if(r.items.length)h+='<div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Price</th><th>Qty</th><th>Expiry</th></tr></thead><tbody>'+r.items.slice(0,5).map(function(i){return '<tr><td>'+esc(i.name)+'</td><td>'+esc(String(i.price))+'</td><td>'+i.qty+'</td><td>'+esc(i.exp||'-')+'</td></tr>'}).join('')+'</tbody></table></div><p class="mute">Showing the first '+Math.min(5,r.items.length)+'. Check that prices, quantities and dates look right. Importing the same file twice with "update" adds the stock twice.</p>';
+    h+='<div class="btnrow"><button class="btn" data-act="runimp"'+(busy||!r.items.length?' disabled':'')+'>Import '+r.items.length+' products</button><button class="btn ghost" data-act="impclear">Cancel</button></div>';
+  }
+  return h+'</div>';
+}
+document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='impfile'||!t.files||!t.files[0])return;var f=t.files[0];t.value='';loadImpFile(f)});
+
+/* ---------- credit and cash-up ---------- */
+function diffChip(d){if(Math.abs(d)<0.005)return '<span class="chip ok">Balanced</span>';return d<0?'<span class="chip red">Short '+esc(money(-d))+'</span>':'<span class="chip amber">Over '+esc(money(d))+'</span>'}
+function expAlerts(){return S.batches.filter(function(b){return b.exp&&daysTo(b.exp)<=warnDays()}).length}
+function addCustomer(){
+  var n=(F.cnn||'').trim();if(!n)return setMsg('cadd','Enter the customer name.',true);
+  if(S.customers.some(function(c){return (c.name||'').toLowerCase()===n.toLowerCase()}))return setMsg('cadd',n+' is already in the list.',true);
+  run('cadd',async function(){await db.collection('customers').add({name:n,phone:(F.cnp||'').trim(),ts:Date.now()});clearF(['cnn','cnp'])},'Added '+n+'.');
+}
+function payCustomer(id){
+  var a=num(F.cpay),bal=balOf(id);
+  if(a===null||a<=0)return setMsg('cust','Enter the amount received.',true);
+  if(a>bal+0.004)return setMsg('cust','That is more than the '+money(bal)+' owed.',true);
+  run('cust',async function(){await db.collection('ledger').add({cid:id,type:'payment',amount:a,day:today(),ts:Date.now(),by:ME.id||'',note:''});clearF(['cpay'])},'Payment of '+money(a)+' recorded.');
+}
+function deleteCustomer(id){
+  run('cust',async function(){var es=S.ledger.filter(function(e){return e.cid===id});for(var i=0;i<es.length;i++)await db.doc('ledger/'+es[i].id).delete();await db.doc('customers/'+id).delete();openCust='';armed=''},'Customer removed.');
+}
+function reminder(id){var c=cust(id);return 'Hello '+(c?c.name:'')+', your balance at '+(S.shop.name||'our shop')+' is '+money(balOf(id))+'. Thank you!'}
+function addPayout(){
+  var a=num(F.pa),r=(F.pr||'').trim();
+  if(a===null||a<=0)return setMsg('pay','Enter the amount taken out.',true);
+  if(!r)return setMsg('pay','Write what the money was for.',true);
+  run('pay',async function(){await db.collection('payouts').add({day:today(),amount:a,note:r,by:ME.id||'',ts:Date.now()});clearF(['pa','pr'])},'Payout recorded.');
+}
+function removePayout(id){run('pay',async function(){await db.doc('payouts/'+id).delete();armed=''},'Payout removed.')}
+function closeDay(){
+  var td=today(),cs=cashState(td),counted=num(F.cc),opening=num(F.co)||0;
+  if(counted===null||counted<0)return setMsg('cash','Enter the cash you counted.',true);
+  var kept=(F.ck||'').trim()===''?Math.min(opening,counted):num(F.ck);
+  if(kept===null||kept<0)return setMsg('cash','Enter how much stays in the till.',true);
+  if(kept>counted)return setMsg('cash','You cannot keep more than you counted.',true);
+  var expected=opening+cs.cashSales+cs.payments-cs.paidOut;
+  run('cash',async function(){await db.doc('cashups/'+td).set({day:td,opening:opening,cashSales:cs.cashSales,payments:cs.payments,paidOut:cs.paidOut,expected:expected,counted:counted,diff:counted-expected,kept:kept,bank:counted-kept,note:(F.cn||'').trim(),by:ME.id||'',ts:Date.now()})},'Day closed.');
+}
+function vCredit(){
+  var owed=owedTotal(),owing=S.customers.filter(function(c){return balOf(c.id)>0.004}).length;
+  var h='<div class="card"><h2>Customers owe you</h2><span class="tag">'+esc(money(owed))+'</span><p class="mute" style="margin-top:8px">'+owing+' customer'+(owing===1?'':'s')+' with a balance</p></div>';
+  var c=openCust?cust(openCust):null;
+  if(c){
+    var bal=balOf(c.id),hist=S.ledger.filter(function(e){return e.cid===c.id}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}).slice(0,30);
+    h+='<div class="card"><div class="item" style="padding-top:0"><div><h2 style="margin:0">'+esc(c.name)+'</h2><div class="mute">'+esc(c.phone||'No phone number')+'</div></div><button class="btn ghost sm" data-act="closecust">Back to list</button></div>';
+    h+='<div class="stat"><span class="mute">Balance owed</span><b class="'+(bal>0.004?'red':'')+'">'+esc(money(bal))+'</b></div>';
+    h+='<label for="cpay">Payment received</label><div class="row" style="flex-wrap:nowrap"><input id="cpay" inputmode="decimal" placeholder="Amount"><button class="btn" style="flex:none" data-act="paycust" data-id="'+esc(c.id)+'"'+(busy?' disabled':'')+'>Record payment</button></div>'+msgHtml('cust');
+    h+='<div class="btnrow">'+(bal>0.004?'<button class="btn ghost sm" data-act="remind" data-id="'+esc(c.id)+'">Copy reminder message</button>':'')+(ME.admin&&bal<=0.004?'<button class="btn ghost sm" data-act="delcust" data-id="'+esc(c.id)+'">'+(armed==='c'+c.id?'Tap again to remove customer':'Remove customer')+'</button>':'')+'</div>';
+    h+='<h3>History</h3>'+(hist.length?hist.map(function(e){var d=new Date(e.ts),pay=e.type==='payment';return '<div class="item"><div><b>'+(pay?'Payment received':'Bought on credit')+'</b><div class="mute">'+esc(e.day)+' '+d.toTimeString().slice(0,5)+'</div></div><b class="right '+(pay?'':'red')+'">'+(pay?'−':'+')+esc(money(e.amount))+'</b></div>'}).join(''):'<p class="empty">No credit history yet.</p>')+'</div>';
+  }
+  h+='<div class="card"><h2>Add a customer</h2><div class="row"><div><label for="cnn">Name</label><input id="cnn" autocomplete="off"></div><div><label for="cnp">Phone (optional)</label><input id="cnp" inputmode="tel"></div></div><button class="btn full" data-act="custadd"'+(busy?' disabled':'')+'>Save customer</button>'+msgHtml('cadd')+'</div>';
+  var q=(F.cq||'').trim().toLowerCase(),list=S.customers.filter(function(x){return !q||(x.name||'').toLowerCase().indexOf(q)>-1||(x.phone&&String(x.phone).indexOf(q)>-1)}).sort(function(a,b){return balOf(b.id)-balOf(a.id)||(a.name||'').localeCompare(b.name||'')});
+  h+='<div class="card"><h2>Customers</h2><input id="cq" placeholder="Search customers" aria-label="Search customers">';
+  if(!S.customers.length)h+='<p class="empty">No customers yet. Add one above, or choose On credit when you sell.</p>';
+  else if(!list.length)h+='<p class="empty">Nothing matches "'+esc(F.cq)+'".</p>';
+  else h+='<div style="margin-top:6px">'+list.map(function(x){var b=balOf(x.id);return '<div class="item"><div><b>'+esc(x.name)+'</b><div class="mute">'+esc(x.phone||'No phone number')+'</div></div><div class="right"><span class="chip '+(b>0.004?'red':'ok')+'">'+(b>0.004?esc(money(b)):'Paid up')+'</span><div><button class="btn ghost sm" style="margin-top:6px" data-act="opencust" data-id="'+esc(x.id)+'">Open</button></div></div></div>'}).join('')+'</div>';
+  return h+'</div>';
+}
+function vCash(){
+  var td=today(),cs=cashState(td),closed=S.cashups.find(function(c){return c.day===td});
+  if(!('co' in F))F.co=String(closed?closed.opening:lastKept());
+  if(closed&&!('cc' in F)){F.cc=String(closed.counted);if(closed.note)F.cn=closed.note}
+  var opening=num(F.co)||0,expected=opening+cs.cashSales+cs.payments-cs.paidOut,h='';
+  if(ME.admin){
+    h+='<div class="card"><h2>Cash in the till today</h2><label for="co">Cash in the till at the start of the day</label><input id="co" inputmode="decimal">'
+      +'<div class="item"><span>Cash sales</span><b>'+esc(money(cs.cashSales))+'</b></div>'
+      +'<div class="item"><span>Credit payments received</span><b>'+esc(money(cs.payments))+'</b></div>'
+      +'<div class="item"><span>Paid out of the till</span><b>−'+esc(money(cs.paidOut))+'</b></div>'
+      +'<div class="item"><b>Should be in the till</b><b style="font-size:1.25rem">'+esc(money(expected))+'</b></div></div>';
+  }else if(!closed){
+    h+='<div class="card"><h2>Cash-up</h2><p>Count the cash in the till, then close the day below. What the till should hold appears after you close.</p></div>';
+  }
+  if(closed){
+    var tm=new Date(closed.ts).toTimeString().slice(0,5);
+    h+='<div class="card"><h2>Today\'s count</h2>'
+      +'<div class="item"><span>Should have been</span><b>'+esc(money(closed.expected))+'</b></div>'
+      +'<div class="item"><span>Counted</span><b>'+esc(money(closed.counted))+'</b></div>'
+      +'<div class="item"><span>Difference</span>'+diffChip(closed.diff)+'</div>'
+      +'<div class="item"><span>Take to the bank</span><b>'+esc(money(closed.bank==null?closed.counted-(closed.kept||0):closed.bank))+'</b></div>'
+      +'<p class="mute">Closed at '+tm+(closed.note?' · '+esc(closed.note):'')+'</p>'
+      +(Math.abs(closed.expected-expected)>0.005?'<div class="banner">Cash sales, payments or payouts changed after you closed the day. Count again and update.</div>':'')+'</div>';
+  }
+  var po=S.payouts.filter(function(p){return p.day===td}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+  h+='<div class="card"><h2>Paid out of the till</h2><p class="mute">Record cash you take from the till for a supplier, transport or other costs.</p><div class="row"><div><label for="pa">Amount</label><input id="pa" inputmode="decimal"></div><div><label for="pr">What for</label><input id="pr" autocomplete="off"></div></div><button class="btn full" data-act="payout"'+(busy?' disabled':'')+'>Record payout</button>'+msgHtml('pay')
+    +(po.length?'<div style="margin-top:8px">'+po.map(function(p){return '<div class="item"><div><b>'+esc(p.note)+'</b><div class="mute">'+new Date(p.ts).toTimeString().slice(0,5)+'</div></div><div class="right"><b>'+esc(money(p.amount))+'</b><div><button class="btn ghost sm" style="margin-top:6px" data-act="delpo" data-id="'+esc(p.id)+'">'+(armed==='o'+p.id?'Tap again to remove':'Remove')+'</button></div></div></div>'}).join('')+'</div>':'')+'</div>';
+  h+='<div class="card"><h2>'+(closed?'Update today\'s count':'Close the day')+'</h2><label for="cc">Cash counted in the till</label><input id="cc" inputmode="decimal"><label for="ck">Cash that stays in the till for tomorrow (empty = the start amount)</label><input id="ck" inputmode="decimal" placeholder="'+esc(String(opening))+'"><label for="cn">Note (optional)</label><input id="cn" autocomplete="off"><button class="btn full" data-act="closeday"'+(busy?' disabled':'')+'>'+(closed?'Update count':'Close the day')+'</button>'+msgHtml('cash')+'</div>';
+  if(ME.admin){
+    var hist=S.cashups.slice().sort(function(a,b){return a.day<b.day?1:-1}).slice(0,14);
+    h+='<div class="card"><h2>Past days</h2>'+(hist.length?hist.map(function(c){return '<div class="item"><div><b>'+esc(c.day)+'</b><div class="mute">Counted '+esc(money(c.counted))+' · bank '+esc(money(c.bank==null?c.counted-(c.kept||0):c.bank))+'</div></div>'+diffChip(c.diff||0)+'</div>'}).join(''):'<p class="empty">No days closed yet.</p>')+'</div>';
+  }
+  return h;
+}
+
+/* ---------- main render ---------- */
+var TABS=[['sell','Sell'],['stock','Stock'],['credit','Credit'],['cash','Cash'],['rep','Reports'],['shop','Shop']];
+function render(){
+  if(dbMissing){$('#view').innerHTML='<div class="card"><h2>Shop data isn\'t available here</h2><p>Open this page in Claude while signed in. Your products, stock and sales are saved online and will load there.</p></div>';$('#nav').innerHTML='';return}
+  var view=$('#view'),ae=document.activeElement,fid=ae&&view.contains(ae)&&ae.id?ae.id:null,ss=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null,sy=window.scrollY;
+  var tabs=TABS.filter(function(t){return t[0]!=='rep'||ME.admin});
+  if(!tabs.some(function(t){return t[0]===tab}))tab='sell';
+  var alerts=expAlerts();
+  $('#nav').innerHTML=tabs.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+(t[0]==='stock'&&alerts?'<span class="dot">'+alerts+'</span>':'')+'</button>'}).join('');
+  $('#shopname').textContent=S.shop.name||'Mini Market Manager';
+  $('#today').textContent=new Date().toDateString();
+  var r=$('#role');r.textContent=ME.admin?'Owner':ME.write===false?'View only':'Cashier';
+  var n='';
+  if(slow&&!ready)n='<div class="banner">Can\'t reach the shared shop data yet. Showing what was saved on this device. Changes will sync when the connection returns.</div>';
+  else if(ME.write===false)n='<div class="banner">You can look at the shop data but not change it. Ask the owner for Contributor access.</div>';
+  $('#notice').innerHTML=n;
+  var fn={sell:vSell,stock:vStock,credit:vCredit,cash:vCash,rep:vReports,shop:vShop}[tab];
+  view.innerHTML=fn();
+  Array.prototype.forEach.call(view.querySelectorAll('input,select,textarea'),function(el){
+    if(el.type==='file')return;
+    var id=el.id;
+    if(id==='rr'){el.value=String(range);return}
+    if(id in F)el.value=F[id];
+    else if(tab==='shop'){var m={sn:S.shop.name||'',sc:S.shop.currency||'',sw:S.shop.warnDays?String(S.shop.warnDays):'',sr:S.shop.receiptNote||''};if(id in m){el.value=m[id]}}
+  });
+  if(fid){var el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(ss&&el.setSelectionRange&&/text|search|tel|number|^$/.test(el.type||''))try{el.setSelectionRange(ss[0],ss[1])}catch(e){}}}
+  window.scrollTo(0,sy);
+  // resolve cashier names for recent sales
+  var ids={};S.sales.slice(0,30).forEach(function(s){if(s.by&&!(s.by in names))ids[s.by]=1});
+  var need=Object.keys(ids);if(need.length&&user){need.forEach(function(i){names[i]=''});user.profiles(need).then(function(ps){need.forEach(function(i){if(ps[i])names[i]=ps[i].name||''});schedule()})}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-tab],[data-act]');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;armed='';editing='';schedule();window.scrollTo(0,0);return}
+  var a=t.dataset.act,id=t.dataset.id;
+  function arm(k,fn){if(armed===k){fn()}else{armed=k;schedule();setTimeout(function(){if(armed===k){armed='';schedule()}},4000)}}
+  switch(a){
+    case 'addq':addByQuery();break;
+    case 'add':addToCart(id);delete F.q;break;
+    case 'inc':addToCart(id);break;
+    case 'dec':var l=cart.find(function(x){return x.pid===id});if(l){l.qty--;if(l.qty<1)cart=cart.filter(function(x){return x.pid!==id})}MSG.sell=null;schedule();break;
+    case 'clear':cart=[];schedule();break;
+    case 'pay':completeSale();break;
+    case 'copyrc':if(lastSale)copyText('rc',receiptText(lastSale));break;
+    case 'saverc':if(lastSale)saveFile('rc','receipt-'+new Date(lastSale.ts).toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt',receiptText(lastSale));break;
+    case 'addp':addProduct();break;
+    case 'recv':receive();break;
+    case 'edit':openEdit(id);break;
+    case 'canceledit':editing='';armed='';schedule();break;
+    case 'saveedit':saveEdit();break;
+    case 'delp':arm('p'+id,function(){deleteProduct(id)});break;
+    case 'rmb':arm('b'+id,function(){removeBatch(id)});break;
+    case 'saveshop':saveShop();break;
+    case 'adds':addSupplier();break;
+    case 'dels':arm('s'+id,function(){deleteSupplier(id)});break;
+    case 'expsales':exportSales();break;
+    case 'expstock':exportStock();break;
+    case 'expall':exportBackup();break;
+    case 'clean':cleanOld();break;
+    case 'imp':importOld();break;
+    case 'pm':payMode=t.dataset.v;schedule();break;
+    case 'sv':stockView=t.dataset.v;schedule();break;
+    case 'custadd':addCustomer();break;
+    case 'opencust':openCust=id;MSG.cust=null;schedule();window.scrollTo(0,0);break;
+    case 'closecust':openCust='';schedule();break;
+    case 'paycust':payCustomer(id);break;
+    case 'remind':copyText('cust',reminder(id));break;
+    case 'delcust':arm('c'+id,function(){deleteCustomer(id)});break;
+    case 'payout':addPayout();break;
+    case 'delpo':arm('o'+id,function(){removePayout(id)});break;
+    case 'closeday':closeDay();break;
+    case 'expledger':exportLedger();break;
+    case 'imptemplate':impTemplate();break;
+    case 'addcash':addCashier();break;
+    case 'delcash':arm('k'+id,function(){run('cash',async function(){await MM.removeCashier(id)},'Cashier removed.')});break;
+    case 'runimp':runImport();break;
+    case 'impclear':IMP=null;MSG.impf=null;schedule();break;
+    case 'copyorder':var g=S.products.filter(function(p){return (p.supplier||'')===id&&stockOf(p.id)<=(p.low==null?5:p.low)});copyText('ord',g.map(function(p){return Math.max(1,(p.low==null?5:p.low)*2-stockOf(p.id))+' x '+p.name}).join('\n'));break;
+  }
+});
+document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='bkfile'||!t.files||!t.files[0])return;var f=t.files[0];t.value='';restoreBackup(f)});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='q'){e.preventDefault();addByQuery()}});
+document.addEventListener('change',function(e){
+  var t=e.target;if(!t||t.id!=='photo'||!t.files||!t.files[0])return;
+  var f=t.files[0];t.value='';
+  (async function(){try{var bmp=await createImageBitmap(f),r=await new BarcodeDetector().detect(bmp);if(r.length){F.q=r[0].rawValue;addByQuery()}else setMsg('sell','No barcode found. Try again closer and in good light.',true)}catch(x){setMsg('sell',"Couldn't read the photo.",true)}})();
+});
+
+/* ---------- boot ---------- */
+render();
+if(window.MM){MM.onChange=schedule;var so=document.getElementById('signout');if(so)so.onclick=MM.signOut}
+(async function(){
+  try{user=await claude.use('user')}catch(e){user=null}
+  if(user){try{var m=await user.me();ME.id=m.id;ME.name=m.name||'';ME.admin=!!m.canEdit}catch(e){}try{ME.write=await user.can('data.write')}catch(e){}}
+  try{dl=await claude.use('downloads')}catch(e){dl=null}
+  try{db=await claude.use('db')}catch(e){db=null}
+  try{sample=await claude.use('sample');if(sample){var lm=await sample.limits();photoOk=!!(lm&&lm.images)}}catch(e){sample=null;photoOk=false}
+  if(!db){dbMissing=true;render();return}
+  render();start();
+})();
+})();
+</script>
+</body></html>
