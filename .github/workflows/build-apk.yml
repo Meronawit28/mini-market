@@ -17,6 +17,44 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npx cap sync android
+      - name: Make sure the app images exist
+        run: |
+          R=android/app/src/main/res
+          mkdir -p $R/drawable $R/values $R/mipmap-anydpi-v26
+          if [ -z "$(find $R -name 'splash.*' | head -1)" ]; then
+            cat > $R/drawable/splash.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+            <item><shape android:shape="rectangle"><solid android:color="#1F4D3A"/></shape></item>
+          </layer-list>
+          XML
+            echo "Created splash"
+          fi
+          if [ -z "$(find $R -name 'ic_launcher.*' | head -1)" ] || [ -z "$(find $R -name 'ic_launcher_round.*' | head -1)" ]; then
+            cat > $R/values/mm_icon_colors.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources><color name="mm_icon_bg">#1F4D3A</color></resources>
+          XML
+            cat > $R/drawable/mm_icon_fg.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#FFD84D" android:pathData="M34,38h40v6h-40z M38,48h32l-4,20h-24z"/>
+          </vector>
+          XML
+            for n in ic_launcher ic_launcher_round; do
+              if [ -z "$(find $R -name "$n.*" | head -1)" ]; then
+                cat > $R/mipmap-anydpi-v26/$n.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/mm_icon_bg"/>
+            <foreground android:drawable="@drawable/mm_icon_fg"/>
+          </adaptive-icon>
+          XML
+              fi
+            done
+            sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 26/' android/variables.gradle
+            echo "Created icons"
+          fi
       - name: Build debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
