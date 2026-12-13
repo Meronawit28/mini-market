@@ -1,20 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1f4d3a">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#7b1e2e">
 <style>:root{color-scheme:light dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}html,body{margin:0}</style>
-<title>Mini Market Manager</title>
+<title>Merry Asbeza</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-/* Layout: one column, bottom tab bar, cards only where an object is acted on. Accent: shop-apron green with a price-tag yellow used for the day's total. */
-:root{--bg:#f6f5f0;--card:#ffffff;--ink:#1b1f1d;--mute:#5f6a63;--line:#dcdacf;--green:#1f4d3a;--onGreen:#ffffff;--tag:#ffd84d;--onTag:#1b1f1d;--red:#b3261e;--redBg:#fbe3e1;--amber:#8a5200;--amberBg:#fcf0d6;--ok:#23704a;--okBg:#e2f1e8;--field:#faf9f5}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--card:#1d2521;--ink:#eef1ec;--mute:#9aa59d;--line:#33403a;--green:#58b58b;--onGreen:#0e1612;--tag:#ffd84d;--onTag:#1b1f1d;--red:#ff8a7e;--redBg:#3a1f1c;--amber:#ffbf5c;--amberBg:#38290f;--ok:#7ad6a3;--okBg:#1b3427;--field:#161d1a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#141a17;--card:#1d2521;--ink:#eef1ec;--mute:#9aa59d;--line:#33403a;--green:#58b58b;--onGreen:#0e1612;--tag:#ffd84d;--onTag:#1b1f1d;--red:#ff8a7e;--redBg:#3a1f1c;--amber:#ffbf5c;--amberBg:#38290f;--ok:#7ad6a3;--okBg:#1b3427;--field:#161d1a;color-scheme:dark}
+/* Layout: one column, bottom tab bar, cards only where an object is acted on. Accent: burgundy on white, with a pale rose tag for the day's total. */
+:root{--bg:#ffffff;--card:#ffffff;--ink:#251518;--mute:#6b5659;--line:#ead9db;--green:#7b1e2e;--onGreen:#ffffff;--tag:#f6e1e4;--onTag:#7b1e2e;--red:#c4161c;--redBg:#fde4e4;--amber:#8a5200;--amberBg:#fcf0d6;--ok:#23704a;--okBg:#e2f1e8;--field:#fbf6f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1012;--card:#251619;--ink:#f6ecee;--mute:#b39da1;--line:#41282c;--green:#e57b8c;--onGreen:#1a1012;--tag:#4a1d26;--onTag:#ffd9df;--red:#ff8a7e;--redBg:#3a1f1c;--amber:#ffbf5c;--amberBg:#38290f;--ok:#7ad6a3;--okBg:#1b3427;--field:#1d1214;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1012;--card:#251619;--ink:#f6ecee;--mute:#b39da1;--line:#41282c;--green:#e57b8c;--onGreen:#1a1012;--tag:#4a1d26;--onTag:#ffd9df;--red:#ff8a7e;--redBg:#3a1f1c;--amber:#ffbf5c;--amberBg:#38290f;--ok:#7ad6a3;--okBg:#1b3427;--field:#1d1214;color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:14px 96px}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque","Nirmala UI","Noto Sans Ethiopic",system-ui,-apple-system,"Segoe UI",sans-serif;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:14px 96px}
 main{max-width:760px;margin:0 auto}
 h1{font-size:1.5rem;font-weight:800;margin:0;text-wrap:balance}
 h2{font-size:1.05rem;font-weight:600;margin:0 0 10px;text-wrap:balance}
 h3{font-size:.95rem;font-weight:600;margin:14px 0 6px}
 p{margin:0 0 8px}
+.logo{width:46px;height:46px;display:block;flex:none}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .sub{color:var(--mute);font-size:.9rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;min-width:0}
@@ -69,8 +70,8 @@ pre.receipt{margin:8px 0 0;padding:12px;background:var(--field);border:1px dashe
 </head><body>
 <main>
   <div class="top">
-    <div><h1 id="shopname">Mini Market Manager</h1><div class="sub" id="today"></div></div>
-    <div style="display:flex;gap:6px;align-items:center"><span class="chip plain" id="role"></span><button class="chip plain" id="signout" style="border:0;cursor:pointer;font:inherit">Sign out</button></div>
+    <div style="display:flex;gap:12px;align-items:center"><span class="logo-wrap"><svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Merry Asbeza"><rect width="64" height="64" rx="16" fill="var(--green)"/><path d="M12 17h6.5l5.2 21.5a2.6 2.6 0 0 0 2.5 2H45a2.6 2.6 0 0 0 2.5-1.9L51.5 24H21.5" fill="none" stroke="var(--onGreen)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27.5 29.5h19l-2 7.5h-14.5z" fill="var(--onGreen)" opacity=".28"/><circle cx="28.5" cy="48.5" r="3.6" fill="var(--onGreen)"/><circle cx="43.5" cy="48.5" r="3.6" fill="var(--onGreen)"/><path d="M36.5 14.5c1.2-2 4.4-1.6 4.4.9 0 1.8-2.4 3.4-4.4 5-2-1.6-4.4-3.2-4.4-5 0-2.5 3.2-2.9 4.4-.9z" fill="var(--tagY,#ffd84d)"/></svg></span><div><h1 id="shopname">Merry Asbeza</h1><div class="sub" id="today"></div></div></div>
+    <div style="display:flex;gap:8px;align-items:center"><button class="btn ghost sm" id="langbtn" data-act="lang" aria-label="Language"></button><div style="display:flex;gap:6px;align-items:center"><span class="chip plain" id="role"></span><button class="chip plain" id="signout" style="border:0;cursor:pointer;font:inherit">Sign out</button></div></div>
   </div>
   <div id="notice"></div>
   <div id="view"></div>
@@ -83,8 +84,8 @@ pre.receipt{margin:8px 0 0;padding:12px;background:var(--field);border:1px dashe
 "use strict";
 var KEEP_DAYS=180, LOAD_TIMEOUT=10000;
 var db=null, user=null, ME={id:null,admin:false,write:null,name:''}, dl=null;
-var S={products:[],batches:[],sales:[],suppliers:[],shop:{},customers:[],ledger:[],payouts:[],cashups:[]};
-var tab='sell', cart=[], MSG={}, F={}, armed='', editing='', lastSale=null, busy=false, names={}, ready=false, slow=false, dbMissing=false, range=7, payMode='cash', openCust='', stockView='items', IMP=null, sample=null, photoOk=false;
+var S={products:[],batches:[],sales:[],suppliers:[],shop:{},customers:[],ledger:[],payouts:[],cashups:[],accounts:[],expenses:[],purchases:[],suppay:[],moves:[]};
+var tab='sell', cart=[], MSG={}, F={}, armed='', editing='', lastSale=null, busy=false, names={}, ready=false, slow=false, dbMissing=false, range=7, payMode='cash', openCust='', stockView='items', moneyView='acc', pcart=[], adjId='', lang='en', IMP=null, sample=null, photoOk=false;
 var oldKey='minimarket-v1', importedKey='minimarket-imported';
 
 /* ---------- helpers ---------- */
@@ -109,10 +110,13 @@ function balOf(cid){return S.ledger.reduce(function(t,e){return e.cid!==cid?t:t+
 function owedTotal(){return S.customers.reduce(function(t,c){var b=balOf(c.id);return t+(b>0.004?b:0)},0)}
 function isCredit(s){return s.pay==='credit'}
 function cashState(day){
-  var cs=S.sales.filter(function(s){return s.day===day&&!isCredit(s)}).reduce(function(t,s){return t+s.total},0);
-  var cp=S.ledger.filter(function(e){return e.type==='payment'&&e.day===day}).reduce(function(t,e){return t+e.amount},0);
-  var po=S.payouts.filter(function(p){return p.day===day}).reduce(function(t,p){return t+p.amount},0);
-  return {cashSales:cs,payments:cp,paidOut:po};
+  var T=function(x){return !x.acct},sm=function(l,f){return l.filter(function(x){return x.day===day}).reduce(function(t,x){return t+f(x)},0)};
+  var cs=S.sales.filter(function(x){return x.day===day&&!isCredit(x)&&!x.acct}).reduce(function(t,x){return t+x.total},0);
+  var cp=S.ledger.filter(function(e){return e.type==='payment'&&e.day===day&&!e.acct}).reduce(function(t,e){return t+e.amount},0);
+  var po=sm(S.payouts,function(p){return p.amount});
+  var out=sm(S.expenses.filter(T),function(e){return e.amount})+sm(S.purchases.filter(T),function(e){return e.paid||0})+sm(S.suppay.filter(T),function(e){return e.amount})+sm(S.moves.filter(function(m){return m.from===''}),function(m){return m.amount});
+  var inn=sm(S.moves.filter(function(m){return m.to===''}),function(m){return m.amount});
+  return {cashSales:cs,payments:cp+inn,paidOut:po+out};
 }
 function lastKept(){var c=S.cashups.filter(function(x){return x.day<today()}).sort(function(a,b){return a.day<b.day?1:-1})[0];return c?(c.kept==null?c.counted:c.kept):0}
 function setMsg(k,t,bad){MSG[k]={t:t,bad:!!bad};schedule()}
@@ -137,6 +141,11 @@ function start(){
   listen(db.collection('ledger'),function(s){S.ledger=mapDocs(s)});
   listen(db.collection('payouts').where('day','>=',cutoff),function(s){S.payouts=mapDocs(s)});
   listen(db.collection('cashups').where('day','>=',cutoff),function(s){S.cashups=mapDocs(s)});
+  listen(db.collection('accounts'),function(s){S.accounts=mapDocs(s).sort(function(a,b){return (a.ts||0)-(b.ts||0)})});
+  listen(db.collection('expenses').where('day','>=',cutoff),function(s){S.expenses=mapDocs(s)});
+  listen(db.collection('purchases'),function(s){S.purchases=mapDocs(s)});
+  listen(db.collection('suppay'),function(s){S.suppay=mapDocs(s)});
+  listen(db.collection('moves').where('day','>=',cutoff),function(s){S.moves=mapDocs(s)});
   db.doc('settings/shop').onSnapshot(function(s){S.shop=s.exists?s.data():{};schedule()},function(){});
   setTimeout(function(){if(!ready){slow=true;schedule()}},LOAD_TIMEOUT);
 }
@@ -167,7 +176,7 @@ function cartTotal(){return cart.reduce(function(t,l){var p=prod(l.pid);return t
 function receiptText(s){
   var w=34,pad=function(a,b){a=String(a);b=String(b);var sp=Math.max(1,w-a.length-b.length);return a+new Array(sp+1).join(' ')+b};
   var d=new Date(s.ts),L=[];
-  L.push((S.shop.name||'Mini Market').toUpperCase());L.push(d.toLocaleString());L.push(new Array(w+1).join('-'));
+  L.push((S.shop.name||'Merry Asbeza').toUpperCase());L.push(d.toLocaleString());L.push(new Array(w+1).join('-'));
   s.items.forEach(function(i){L.push(pad(i.qty+' x '+i.name,(i.qty*i.price).toFixed(2)))});
   L.push(new Array(w+1).join('-'));L.push(pad('TOTAL',money(s.total)));
   if(s.pay==='credit'){L.push('');L.push('ON CREDIT: '+(s.cname||''));if(s.balAfter!=null)L.push(pad('Balance owed',money(s.balAfter)))}
@@ -191,7 +200,7 @@ function completeSale(){
       if(ncn){var ex=S.customers.find(function(c){return (c.name||'').toLowerCase()===ncn.toLowerCase()});if(ex){cid=ex.id}else{var cref=await db.collection('customers').add({name:ncn,phone:'',ts:Date.now()});cid=cref.id}}
       var cc=cust(cid);cname=cc?cc.name:ncn;
     }
-    var sale={day:today(),ts:Date.now(),by:ME.id||'',total:cartTotal(),n:items.reduce(function(t,i){return t+i.qty},0),items:items,pay:credit?'credit':'cash'};
+    var sale={day:today(),ts:Date.now(),by:ME.id||'',total:cartTotal(),n:items.reduce(function(t,i){return t+i.qty},0),items:items,pay:credit?'credit':'cash',acct:(!credit&&payMode.indexOf('a:')===0&&acct(payMode.slice(2)))?payMode.slice(2):''};
     if(credit){sale.cid=cid;sale.cname=cname}
     await db.collection('sales').add(sale);
     lastSale=Object.assign({},sale,credit?{balAfter:balOf(cid)+sale.total}:{});cart=[];payMode='cash';delete F.ncn;delete F.cid;
@@ -228,7 +237,7 @@ function removeBatch(id){run('bat',async function(){await db.doc('batches/'+id).
 
 /* ---------- shop actions ---------- */
 function saveShop(){
-  run('shop',async function(){await db.doc('settings/shop').set({name:(F.sn||'').trim()||'Mini Market',currency:(F.sc||'').trim(),warnDays:int(F.sw)||7,receiptNote:(F.sr||'').trim()})},'Shop details saved.');
+  run('shop',async function(){await db.doc('settings/shop').set({name:(F.sn||'').trim()||'Merry Asbeza',currency:(F.sc||'').trim(),warnDays:int(F.sw)||7,receiptNote:(F.sr||'').trim()})},'Shop details saved.');
 }
 function addSupplier(){
   var n=(F.supn||'').trim();if(!n)return setMsg('sup','Enter a supplier name.',true);
@@ -242,7 +251,7 @@ function exportStock(){
   S.products.forEach(function(p){var ex=S.batches.filter(function(b){return b.pid===p.id&&valid(b)&&b.exp}).map(function(b){return b.exp}).sort()[0]||'';var s=sup(p.supplier);r.push([p.name,p.barcode||'',p.price,p.cost||0,stockOf(p.id),p.low==null?5:p.low,ex,s?s.name:''])});
   saveFile('exp','stock-'+today()+'.csv',csv(r));
 }
-function exportBackup(){saveFile('exp','shop-backup-'+today()+'.json',JSON.stringify({exported:new Date().toISOString(),shop:S.shop,products:S.products,batches:S.batches,suppliers:S.suppliers,sales:S.sales,customers:S.customers,ledger:S.ledger,payouts:S.payouts,cashups:S.cashups},null,1))}
+function exportBackup(){saveFile('exp','shop-backup-'+today()+'.json',JSON.stringify({exported:new Date().toISOString(),shop:S.shop,products:S.products,batches:S.batches,suppliers:S.suppliers,sales:S.sales,customers:S.customers,ledger:S.ledger,payouts:S.payouts,cashups:S.cashups,accounts:S.accounts,expenses:S.expenses,purchases:S.purchases,suppay:S.suppay,moves:S.moves},null,1))}
 function exportLedger(){
   var r=[['date','customer','type','amount']];
   S.ledger.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)}).forEach(function(e){var c=cust(e.cid);r.push([e.day,c?c.name:'Removed customer',e.type,e.amount])});
@@ -273,6 +282,135 @@ function importOld(){
   },'Old data imported.');
 }
 
+/* ---------- money accounts, purchases, expenses ---------- */
+var EXP_CATS=['Rent','Salary','Electricity','Transport','Supplies','Other'];
+function acct(id){return S.accounts.find(function(a){return a.id===id})}
+function acctName(id){if(!id)return 'Cash (till)';var a=acct(id);return a?a.name:'Removed account'}
+function accOptions(sel,noTill){return (noTill?'':'<option value="">Cash (till)</option>')+S.accounts.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')}
+function accBal(a){
+  var since=a.since||'0000-00-00',id=a.id,t=+a.opening||0;
+  S.sales.forEach(function(s){if(s.day>=since&&!isCredit(s)&&(s.acct||'')===id)t+=s.total});
+  S.ledger.forEach(function(e){if(e.type==='payment'&&e.day>=since&&(e.acct||'')===id)t+=e.amount});
+  S.expenses.forEach(function(e){if(e.day>=since&&(e.acct||'')===id)t-=e.amount});
+  S.purchases.forEach(function(p){if(p.day>=since&&(p.acct||'')===id)t-=(p.paid||0)});
+  S.suppay.forEach(function(p){if(p.day>=since&&(p.acct||'')===id)t-=p.amount});
+  S.moves.forEach(function(m){if(m.day>=since){if(m.to===id)t+=m.amount;if(m.from===id)t-=m.amount}});
+  return t;
+}
+function tillNow(){var cs=cashState(today());return lastKept()+cs.cashSales+cs.payments-cs.paidOut}
+function owedTo(sid){var t=0;S.purchases.forEach(function(p){if(p.sid===sid)t+=p.total-(p.paid||0)});S.suppay.forEach(function(p){if(p.sid===sid)t-=p.amount});return t}
+function owedSuppliers(){return S.suppliers.reduce(function(t,s){var o=owedTo(s.id);return t+(o>0.004?o:0)},0)}
+function sumBy(list,from,f){return list.filter(function(x){return x.day>=from}).reduce(function(t,x){return t+f(x)},0)}
+function addAccount(){
+  var n=(F.an||'').trim(),op=F.ao===undefined||F.ao===''?0:num(F.ao);
+  if(!n)return setMsg('acc','Enter a name for the account.',true);
+  if(op===null)return setMsg('acc','Enter the starting balance as a number.',true);
+  if(S.accounts.some(function(a){return (a.name||'').toLowerCase()===n.toLowerCase()}))return setMsg('acc',n+' already exists.',true);
+  run('acc',async function(){await db.collection('accounts').add({name:n,type:F.at||'bank',opening:op,since:today(),ts:Date.now()});clearF(['an','ao'])},'Added '+n+'.');
+}
+function openAdj(id){var a=acct(id);if(!a)return;adjId=id;F.adjv=(Math.round(accBal(a)*100)/100).toFixed(2);MSG.acc=null;schedule()}
+function saveAdj(){
+  var a=acct(adjId),v=num(F.adjv);if(!a)return;if(v===null)return setMsg('acc','Enter the balance as a number.',true);
+  run('acc',async function(){await db.doc('accounts/'+a.id).update({opening:(+a.opening||0)+(v-accBal(a))});adjId=''},'Balance updated.');
+}
+function deleteAccount(id){run('acc',async function(){await db.doc('accounts/'+id).delete();armed='';adjId=''},'Account removed.')}
+function addMove(){
+  var from=F.mf||'',to=F.mt===undefined?'~':F.mt,a=num(F.ma);
+  if(to==='~')return setMsg('mv','Choose where the money goes.',true);
+  if(from===to)return setMsg('mv','Choose two different accounts.',true);
+  if(a===null||a<=0)return setMsg('mv','Enter the amount moved.',true);
+  run('mv',async function(){await db.collection('moves').add({from:from,to:to,amount:a,day:today(),ts:Date.now(),by:ME.id||''});clearF(['ma'])},'Moved '+money(a)+'.');
+}
+function removeMove(id){run('mv',async function(){await db.doc('moves/'+id).delete();armed=''},'Transfer removed.')}
+function addExpense(){
+  var a=num(F.ea),note=(F.en||'').trim();
+  if(a===null||a<=0)return setMsg('exp2','Enter the amount spent.',true);
+  run('exp2',async function(){await db.collection('expenses').add({day:today(),ts:Date.now(),by:ME.id||'',amount:a,cat:F.ec||'Rent',note:note,acct:F.eacc||''});clearF(['ea','en'])},'Expense recorded.');
+}
+function removeExpense(id){run('exp2',async function(){await db.doc('expenses/'+id).delete();armed=''},'Expense removed.')}
+function addPLine(){
+  var p=findProduct(F.pup),q=int(F.puq),c=F.puc===undefined||F.puc===''?null:num(F.puc);
+  if(!p)return setMsg('pur','Pick a product from the list, or scan its barcode.',true);
+  if(!q||q<1)return setMsg('pur','Enter how many units you bought.',true);
+  if(c===null)c=p.cost||0;
+  if(c<0)return setMsg('pur','Enter the buying price per unit.',true);
+  pcart.push({pid:p.id,qty:q,cost:c,exp:F.pue||''});clearF(['pup','puq','puc','pue']);MSG.pur=null;schedule();
+}
+function pTotal(){return pcart.reduce(function(t,l){return t+l.qty*l.cost},0)}
+function savePurchase(){
+  if(!pcart.length)return setMsg('pur','Add at least one item first.',true);
+  var total=pTotal(),sid=F.pusup||'',paid=F.pupaid===undefined||F.pupaid===''?total:num(F.pupaid),ac=F.puacc||'';
+  if(paid===null||paid<0||paid>total+0.004)return setMsg('pur','The amount paid must be between 0 and '+money(total)+'.',true);
+  if(!sid&&paid<total-0.004)return setMsg('pur','Choose a supplier if part of this is unpaid.',true);
+  var s=sup(sid);
+  run('pur',async function(){
+    var day=today(),items=[];
+    for(var i=0;i<pcart.length;i++){
+      var l=pcart[i],p=prod(l.pid);if(!p)throw {code:'x'};
+      await db.collection('batches').add({pid:l.pid,qty:l.qty,exp:l.exp||'',ts:Date.now()});
+      if((p.cost||0)!==l.cost)await db.doc('products/'+l.pid).update({cost:l.cost});
+      items.push({pid:l.pid,name:p.name,qty:l.qty,cost:l.cost,exp:l.exp||''});
+    }
+    await db.collection('purchases').add({day:day,ts:Date.now(),by:ME.id||'',sid:sid,sname:s?s.name:'',items:items,total:total,paid:paid,acct:ac});
+    pcart=[];clearF(['pupaid','pusup']);
+  },'Purchase saved and stock added.');
+}
+function paySupplier(){
+  var sid=F.ssup||'',a=num(F.samt),ac=F.sacc||'';
+  if(!sid)return setMsg('spay','Choose a supplier.',true);
+  if(a===null||a<=0)return setMsg('spay','Enter the amount paid.',true);
+  if(a>owedTo(sid)+0.004)return setMsg('spay','That is more than the '+money(owedTo(sid))+' owed.',true);
+  run('spay',async function(){await db.collection('suppay').add({sid:sid,amount:a,day:today(),ts:Date.now(),by:ME.id||'',acct:ac});clearF(['samt'])},'Payment of '+money(a)+' recorded.');
+}
+function vBuy(){
+  var h='<div class="card"><h2>Receive a purchase</h2><p class="mute">Use this when goods arrive from a supplier. It adds the stock, updates the cost price and records what you paid.</p><label for="pup">Product (type a name or scan the barcode)</label><input id="pup" list="plist2" autocomplete="off"><datalist id="plist2">'+S.products.map(function(p){return '<option value="'+esc(p.name)+'">'+esc(p.barcode||'')+'</option>'}).join('')+'</datalist><div class="row"><div><label for="puq">Units</label><input id="puq" inputmode="numeric"></div><div><label for="puc">Buying price per unit</label><input id="puc" inputmode="decimal"></div><div><label for="pue">Expiry date</label><input id="pue" type="date"></div></div><button class="btn full" data-act="pline">Add item</button>';
+  if(pcart.length){
+    h+='<h3>On this purchase</h3>'+pcart.map(function(l,i){var p=prod(l.pid);return '<div class="item"><div><b>'+esc(p?p.name:'Removed product')+'</b><div class="mute">'+l.qty+' × '+esc(money(l.cost))+(l.exp?' · '+esc(l.exp):'')+'</div></div><div class="right"><b>'+esc(money(l.qty*l.cost))+'</b><div><button class="btn ghost sm" style="margin-top:6px" data-act="pdel" data-id="'+i+'">Remove</button></div></div></div>'}).join('')+'<div class="item"><b>Total</b><b style="font-size:1.25rem">'+esc(money(pTotal()))+'</b></div>';
+    h+='<label for="pusup">Supplier</label><select id="pusup">'+supplierOptions(F.pusup||'')+'</select><div class="row"><div><label for="pupaid">Amount paid now (empty = all)</label><input id="pupaid" inputmode="decimal" placeholder="'+esc(String(pTotal()))+'"></div><div><label for="puacc">Paid from</label><select id="puacc">'+accOptions(F.puacc||'')+'</select></div></div><button class="btn full" data-act="psave"'+(busy?' disabled':'')+'>Save purchase</button>';
+  }
+  h+=msgHtml('pur')+'</div>';
+  var ow=S.suppliers.filter(function(s){return owedTo(s.id)>0.004});
+  h+='<div class="card"><h2>You owe suppliers</h2><span class="tag">'+esc(money(owedSuppliers()))+'</span>';
+  if(ow.length){
+    h+='<div style="margin-top:8px">'+ow.map(function(s){return '<div class="item"><b>'+esc(s.name)+'</b><b class="red">'+esc(money(owedTo(s.id)))+'</b></div>'}).join('')+'</div>';
+    h+='<h3>Pay a supplier</h3><div class="row"><div><label for="ssup">Supplier</label><select id="ssup"><option value="">Choose</option>'+ow.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join('')+'</select></div><div><label for="samt">Amount</label><input id="samt" inputmode="decimal"></div><div><label for="sacc">Paid from</label><select id="sacc">'+accOptions(F.sacc||'')+'</select></div></div><button class="btn full" data-act="spay"'+(busy?' disabled':'')+'>Record payment</button>';
+  }else h+='<p class="mute" style="margin-top:8px">Nothing owed.</p>';
+  h+=msgHtml('spay')+'</div>';
+  var rec=S.purchases.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)}).slice(0,10);
+  h+='<div class="card"><h2>Recent purchases</h2>'+(rec.length?rec.map(function(p){var un=p.total-(p.paid||0);return '<div class="item"><div><b>'+esc(p.sname||'No supplier')+'</b><div class="mute">'+esc(p.day)+' · '+p.items.map(function(i){return i.qty+' × '+esc(i.name)}).join(', ')+'</div></div><div class="right"><b>'+esc(money(p.total))+'</b>'+(un>0.004?'<div><span class="chip amber">Unpaid '+esc(money(un))+'</span></div>':'')+'</div></div>'}).join(''):'<p class="empty">No purchases yet.</p>')+'</div>';
+  return h;
+}
+function vMoney(){
+  if(!ME.admin)return vCash();
+  var h='<div class="btnrow" style="margin:0 0 12px">'+[['acc','Accounts'],['exp','Expenses'],['till','Till']].map(function(x){return '<button class="btn sm'+(moneyView===x[0]?'':' ghost')+'" data-act="mv" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+  if(moneyView==='till')return h+vCash();
+  return h+(moneyView==='exp'?vExpenses():vAccounts());
+}
+function vAccounts(){
+  var tot=tillNow()+S.accounts.reduce(function(t,a){return t+accBal(a)},0);
+  var h='<div class="card"><h2>All your money</h2><span class="tag">'+esc(money(tot))+'</span><p class="mute" style="margin-top:8px">Till plus every account below.</p></div>';
+  h+='<div class="card"><h2>Accounts</h2><div class="item"><div><b>Cash (till)</b><div class="mute">Expected in the till now</div></div><b>'+esc(money(tillNow()))+'</b></div>';
+  h+=S.accounts.map(function(a){
+    var b=accBal(a),row='<div class="item"><div><b>'+esc(a.name)+'</b><div class="mute">'+({cash:'Cash',mobile:'Mobile money',bank:'Bank'}[a.type]||'Bank')+'</div></div><div class="right"><b class="'+(b<0?'red':'')+'">'+esc(money(b))+'</b><div><button class="btn ghost sm" style="margin-top:6px" data-act="adj" data-id="'+esc(a.id)+'">Set balance</button></div></div></div>';
+    if(adjId===a.id)row+='<div class="card" style="background:var(--field)"><label for="adjv">Balance you really have in '+esc(a.name)+'</label><input id="adjv" inputmode="decimal"><div class="btnrow"><button class="btn sm" data-act="adjsave">Save</button><button class="btn ghost sm" data-act="adjx">Cancel</button><button class="btn ghost sm" data-act="acdel" data-id="'+esc(a.id)+'">'+(armed==='a'+a.id?'Tap again to remove':'Remove account')+'</button></div></div>';
+    return row;
+  }).join('');
+  if(!S.accounts.length)h+='<p class="empty">No other accounts yet. Add a bank or mobile money account below.</p>';
+  h+=msgHtml('acc')+'</div>';
+  h+='<div class="card"><h2>Add an account</h2><div class="row"><div><label for="an">Name</label><input id="an" autocomplete="off" placeholder="e.g. CBE or Telebirr"></div><div><label for="at">Type</label><select id="at"><option value="bank">Bank</option><option value="mobile">Mobile money</option><option value="cash">Cash</option></select></div><div><label for="ao">Balance today</label><input id="ao" inputmode="decimal" placeholder="0"></div></div><button class="btn full" data-act="acadd"'+(busy?' disabled':'')+'>Add account</button></div>';
+  h+='<div class="card"><h2>Move money</h2><p class="mute">For example, taking cash from the till to the bank.</p><div class="row"><div><label for="mf">From</label><select id="mf">'+accOptions(F.mf||'')+'</select></div><div><label for="mt">To</label><select id="mt"><option value="~">Choose</option>'+accOptions(F.mt||'')+'</select></div><div><label for="ma">Amount</label><input id="ma" inputmode="decimal"></div></div><button class="btn full" data-act="mvadd"'+(busy?' disabled':'')+'>Move money</button>'+msgHtml('mv');
+  var mv=S.moves.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)}).slice(0,6);
+  if(mv.length)h+='<div style="margin-top:8px">'+mv.map(function(m){return '<div class="item"><div><b>'+esc(acctName(m.from))+' → '+esc(acctName(m.to))+'</b><div class="mute">'+esc(m.day)+'</div></div><div class="right"><b>'+esc(money(m.amount))+'</b><div><button class="btn ghost sm" style="margin-top:6px" data-act="mvdel" data-id="'+esc(m.id)+'">'+(armed==='m'+m.id?'Tap again to remove':'Remove')+'</button></div></div></div>'}).join('')+'</div>';
+  return h+'</div>';
+}
+function vExpenses(){
+  var ms=today().slice(0,8)+'01',list=S.expenses.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)}),mt=sumBy(S.expenses,ms,function(e){return e.amount});
+  var h='<div class="card"><h2>Spent this month</h2><span class="tag">'+esc(money(mt))+'</span></div>';
+  h+='<div class="card"><h2>Record an expense</h2><div class="row"><div><label for="ea">Amount</label><input id="ea" inputmode="decimal"></div><div><label for="ec">Type</label><select id="ec">'+EXP_CATS.map(function(c){return '<option value="'+c+'">'+c+'</option>'}).join('')+'</select></div></div><div class="row"><div><label for="en">Note (optional)</label><input id="en" autocomplete="off"></div><div><label for="eacc">Paid from</label><select id="eacc">'+accOptions(F.eacc||'')+'</select></div></div><button class="btn full" data-act="exadd"'+(busy?' disabled':'')+'>Save expense</button>'+msgHtml('exp2')+'</div>';
+  h+='<div class="card"><h2>Recent expenses</h2>'+(list.length?list.slice(0,20).map(function(e){return '<div class="item"><div><b>'+esc(e.cat)+(e.note?' · '+esc(e.note):'')+'</b><div class="mute">'+esc(e.day)+' · '+esc(acctName(e.acct))+'</div></div><div class="right"><b>'+esc(money(e.amount))+'</b><div><button class="btn ghost sm" style="margin-top:6px" data-act="exdel" data-id="'+esc(e.id)+'">'+(armed==='x'+e.id?'Tap again to remove':'Remove')+'</button></div></div></div>'}).join(''):'<p class="empty">No expenses recorded yet.</p>')+'<p class="mute">Cash taken from the till in the Till section also counts as an expense in reports.</p></div>';
+  return h;
+}
+
 /* ---------- views ---------- */
 function gettingStarted(){
   return '<div class="card"><h2>Set up your shop in three steps</h2><ol class="steps"><li>Open <b>Stock</b> and add your products with a price (and barcode if you have one).</li><li>In <b>Stock</b>, choose Receive stock to enter how many arrived and the expiry date.</li><li>Come back to <b>Sell</b> and ring up your first sale.</li></ol>'+(ME.admin?'':'<p class="mute">Ask the owner to add products first.</p>')+'</div>';
@@ -280,7 +418,7 @@ function gettingStarted(){
 function vSell(){
   var h='',td=today(),ts=S.sales.filter(function(s){return s.day===td}),sum=ts.reduce(function(t,s){return t+s.total},0);
   var crSum=ts.filter(isCredit).reduce(function(t,s){return t+s.total},0);
-  h+='<div class="card"><h2>Sales today</h2><span class="tag">'+esc(money(sum))+'</span><p class="mute" style="margin-top:8px">'+ts.length+' sale'+(ts.length===1?'':'s')+' recorded'+(crSum>0?' · '+esc(money(sum-crSum))+' cash · '+esc(money(crSum))+' on credit':'')+'</p></div>';
+  h+='<div class="card"><h2>Sales today</h2><span class="tag">'+esc(money(sum))+'</span><p class="mute" style="margin-top:8px">'+ts.length+' sale'+(ts.length===1?'':'s')+' recorded'+(crSum>0?' · '+esc(money(sum-crSum))+' paid · '+esc(money(crSum))+' on credit':'')+'</p></div>';
   if(!S.products.length&&ready)return h+gettingStarted();
   var m=matches(F.q);
   h+='<div class="card"><h2>Add items</h2><label for="q">Scan a barcode or type a product name</label><div class="row" style="flex-wrap:nowrap"><input id="q" autocomplete="off" inputmode="search" placeholder="e.g. Milk 1 L"><button class="btn" data-act="addq" style="flex:none">Add</button></div>';
@@ -292,7 +430,7 @@ function vSell(){
   else{
     h+=cart.map(function(l){var p=prod(l.pid);if(!p)return '';return '<div class="item"><div><b>'+esc(p.name)+'</b><div class="mute">'+esc(money(p.price))+' each</div></div><div class="qty"><button data-act="dec" data-id="'+esc(l.pid)+'" aria-label="One less">−</button><span>'+l.qty+'</span><button data-act="inc" data-id="'+esc(l.pid)+'" aria-label="One more">+</button></div><b class="right">'+esc(money(p.price*l.qty))+'</b></div>'}).join('');
     h+='<div class="item"><b>Total</b><b style="font-size:1.25rem">'+esc(money(cartTotal()))+'</b></div>';
-    h+='<div class="btnrow" style="margin-top:12px"><button class="btn sm'+(payMode==='cash'?'':' ghost')+'" data-act="pm" data-v="cash">Cash</button><button class="btn sm'+(payMode==='credit'?'':' ghost')+'" data-act="pm" data-v="credit">On credit</button></div>';
+    h+='<div class="btnrow" style="margin-top:12px"><button class="btn sm'+(payMode==='cash'?'':' ghost')+'" data-act="pm" data-v="cash">Cash</button><button class="btn sm'+(payMode==='credit'?'':' ghost')+'" data-act="pm" data-v="credit">On credit</button>'+S.accounts.map(function(a){return '<button class="btn sm'+(payMode==='a:'+a.id?'':' ghost')+'" data-act="pm" data-v="a:'+esc(a.id)+'">'+esc(a.name)+'</button>'}).join('')+'</div>';
     if(payMode==='credit')h+='<label for="cid">Customer</label><select id="cid"><option value="">Choose a customer</option>'+S.customers.map(function(c){var b=balOf(c.id);return '<option value="'+esc(c.id)+'">'+esc(c.name)+(b>0.004?' (owes '+esc(money(b))+')':'')+'</option>'}).join('')+'</select><label for="ncn">Or add a new customer</label><input id="ncn" autocomplete="off" placeholder="Name">';
     h+='<div class="btnrow"><button class="btn" style="flex:1" data-act="pay"'+(busy||!canWrite()?' disabled':'')+'>Complete sale</button><button class="btn ghost" data-act="clear">Clear</button></div>';
   }
@@ -305,7 +443,8 @@ function vSell(){
 }
 function supplierOptions(sel){return '<option value="">No supplier</option>'+S.suppliers.map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===sel?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')}
 function vStock(){
-  var al=expAlerts(),h='<div class="btnrow" style="margin:0 0 12px"><button class="btn sm'+(stockView==='items'?'':' ghost')+'" data-act="sv" data-v="items">Products</button><button class="btn sm'+(stockView==='exp'?'':' ghost')+'" data-act="sv" data-v="exp">Expiry'+(al?' ('+al+')':'')+'</button></div>';
+  var al=expAlerts(),h='<div class="btnrow" style="margin:0 0 12px"><button class="btn sm'+(stockView==='items'?'':' ghost')+'" data-act="sv" data-v="items">Products</button><button class="btn sm'+(stockView==='exp'?'':' ghost')+'" data-act="sv" data-v="exp">Expiry'+(al?' ('+al+')':'')+'</button>'+(ME.admin?'<button class="btn sm'+(stockView==='buy'?'':' ghost')+'" data-act="sv" data-v="buy">Purchases</button>':'')+'</div>';
+  if(stockView==='buy'&&ME.admin)return h+vBuy();
   if(stockView==='exp')return h+vExp();
   if(ME.admin){
     h+='<div class="card"><h2>Add a product</h2><label for="pn">Name</label><input id="pn" placeholder="e.g. Milk 1 L"><div class="row"><div><label for="pb">Barcode (optional)</label><input id="pb" inputmode="numeric" autocomplete="off"></div><div><label for="ps">Supplier</label><select id="ps">'+supplierOptions('')+'</select></div></div><div class="row"><div><label for="pp">Selling price</label><input id="pp" inputmode="decimal"></div><div><label for="pc">Cost price (optional)</label><input id="pc" inputmode="decimal"></div><div><label for="pl">Low-stock alert at</label><input id="pl" inputmode="numeric" placeholder="5"></div></div><button class="btn full" data-act="addp"'+(busy?' disabled':'')+'>Save product</button>'+msgHtml('addp')+'</div>';
@@ -344,10 +483,14 @@ function vReports(){
   var st=rangeStart(),ss=S.sales.filter(function(s){return s.day>=st});
   var rev=0,items=0,profit=0,cr=0,lines={},byDay={};
   ss.forEach(function(s){rev+=s.total;if(isCredit(s))cr+=s.total;byDay[s.day]=(byDay[s.day]||0)+s.total;s.items.forEach(function(i){items+=i.qty;profit+=(i.price-(i.cost||0))*i.qty;var l=lines[i.name]||(lines[i.name]={q:0,r:0});l.q+=i.qty;l.r+=i.qty*i.price})});
+  var exps=S.expenses.filter(function(e){return e.day>=st}),pays=S.payouts.filter(function(e){return e.day>=st}),expT=exps.reduce(function(t,e){return t+e.amount},0)+pays.reduce(function(t,e){return t+e.amount},0),purT=sumBy(S.purchases,st,function(p){return p.total}),cats={};
+  exps.forEach(function(e){cats[e.cat]=(cats[e.cat]||0)+e.amount});if(pays.length)cats['Till payouts']=pays.reduce(function(t,e){return t+e.amount},0);
   var h='<div class="card"><h2>Sales report</h2><label for="rr">Period</label><select id="rr"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="180">Last 180 days</option></select>';
   h+='<div class="stats" style="margin-top:12px"><div class="stat"><span class="mute">Revenue</span><b>'+esc(money(rev))+'</b></div><div class="stat"><span class="mute">Sales</span><b>'+ss.length+'</b></div><div class="stat"><span class="mute">Items sold</span><b>'+items+'</b></div><div class="stat"><span class="mute">Estimated profit</span><b>'+esc(money(profit))+'</b></div><div class="stat"><span class="mute">Sold on credit</span><b>'+esc(money(cr))+'</b></div><div class="stat"><span class="mute">Owed to you now</span><b>'+esc(money(owedTotal()))+'</b></div></div><p class="mute">Profit uses the cost price on each product. Products without a cost count their full price as profit.</p></div>';
   var days=[],n=Math.max(1,range);for(var i=n-1;i>=0;i--){var dd=addDays(-i);days.push({d:dd,v:byDay[dd]||0})}
   if(range>1&&rev>0)h+='<div class="card"><h2>Revenue per day</h2>'+chart(days)+'</div>';
+  h+='<div class="card"><h2>Profit after expenses</h2><div class="stats"><div class="stat"><span class="mute">Profit on sales</span><b>'+esc(money(profit))+'</b></div><div class="stat"><span class="mute">Expenses</span><b>'+esc(money(expT))+'</b></div><div class="stat"><span class="mute">Net profit</span><b class="'+(profit-expT<0?'red':'')+'">'+esc(money(profit-expT))+'</b></div><div class="stat"><span class="mute">Bought from suppliers</span><b>'+esc(money(purT))+'</b></div></div>'+(Object.keys(cats).length?'<h3>Expenses by type</h3>'+Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}).map(function(k){return '<div class="item"><span>'+esc(k)+'</span><b>'+esc(money(cats[k]))+'</b></div>'}).join(''):'')+'</div>';
+  h+='<div class="card"><h2>Money and debts now</h2><div class="item"><span>Cash (till)</span><b>'+esc(money(tillNow()))+'</b></div>'+S.accounts.map(function(a){return '<div class="item"><span>'+esc(a.name)+'</span><b>'+esc(money(accBal(a)))+'</b></div>'}).join('')+'<div class="item"><span>Customers owe you</span><b>'+esc(money(owedTotal()))+'</b></div><div class="item"><span>You owe suppliers</span><b>'+esc(money(owedSuppliers()))+'</b></div></div>';
   var top=Object.keys(lines).sort(function(a,b){return lines[b].q-lines[a].q}).slice(0,8);
   h+='<div class="card"><h2>Best sellers</h2>'+(top.length?top.map(function(k){return '<div class="item"><span>'+esc(k)+'</span><b>'+lines[k].q+' sold · '+esc(money(lines[k].r))+'</b></div>'}).join(''):'<p class="empty">No sales in this period.</p>')+'</div>';
   var cu=S.cashups.filter(function(c){return c.day>=st}),dsum=cu.reduce(function(t,c){return t+(c.diff||0)},0);
@@ -391,7 +534,7 @@ async function restoreBackup(f){
   try{
     setMsg('rst','Reading the backup…');
     var o=JSON.parse(await f.text());if(!o||typeof o!=='object'||!o.products)throw 0;
-    var cols=['products','suppliers','customers','batches','sales','ledger','payouts','cashups'],jobs=[];
+    var cols=['products','suppliers','customers','batches','sales','ledger','payouts','cashups','accounts','expenses','purchases','suppay','moves'],jobs=[];
     cols.forEach(function(c){(o[c]||[]).forEach(function(d){if(d&&d.id){var x=Object.assign({},d);delete x.id;jobs.push(['/'+c+'/'+d.id,x])}})});
     if(o.shop&&typeof o.shop==='object'&&Object.keys(o.shop).length)jobs.push(['settings/shop',o.shop]);
     for(var i=0;i<jobs.length;i+=15){
@@ -404,7 +547,7 @@ async function restoreBackup(f){
 function restoreCard(){return '<div class="card"><h2>Restore a backup</h2><p class="mute">Choose a full backup file (.json) saved earlier. Existing records with the same ID are replaced. Use this once to move your data from the older web version.</p><div class="btnrow"><label class="btn ghost" for="bkfile" style="margin:0;cursor:pointer;display:inline-block">Choose backup file</label><input id="bkfile" type="file" hidden></div>'+msgHtml('rst')+'</div>'}
 function vShop(){
   var h='';
-  if(!ME.admin)return '<div class="card"><h2>'+esc(S.shop.name||'Mini Market')+'</h2><p class="mute">Shop settings are for the owner. You are signed in as a cashier'+(ME.name?' ('+esc(ME.name)+')':'')+'.</p></div>';
+  if(!ME.admin)return '<div class="card"><h2>'+esc(S.shop.name||'Merry Asbeza')+'</h2><p class="mute">Shop settings are for the owner. You are signed in as a cashier'+(ME.name?' ('+esc(ME.name)+')':'')+'.</p></div>';
   h+='<div class="card"><h2>Shop details</h2><label for="sn">Shop name</label><input id="sn"><div class="row"><div><label for="sc">Currency label (e.g. ETB)</label><input id="sc"></div><div><label for="sw">Warn about expiry within (days)</label><input id="sw" inputmode="numeric"></div></div><label for="sr">Line at the bottom of receipts</label><input id="sr" placeholder="Thank you for shopping with us"><button class="btn full" data-act="saveshop"'+(busy?' disabled':'')+'>Save details</button>'+msgHtml('shop')+'</div>';
   h+=impCard();h+=restoreCard();
   h+='<div class="card"><h2>Suppliers</h2>'+(S.suppliers.length?S.suppliers.map(function(s){return '<div class="item"><div><b>'+esc(s.name)+'</b><div class="mute">'+esc(s.phone||'No phone')+'</div></div><button class="btn ghost sm" data-act="dels" data-id="'+esc(s.id)+'">'+(armed==='s'+s.id?'Tap again to delete':'Delete')+'</button></div>'}).join(''):'<p class="empty">No suppliers yet.</p>')+'<div class="row"><div><label for="supn">Name</label><input id="supn"></div><div><label for="supp">Phone</label><input id="supp" inputmode="tel"></div></div><button class="btn full" data-act="adds">Add supplier</button>'+msgHtml('sup')+'</div>';
@@ -567,7 +710,7 @@ function payCustomer(id){
   var a=num(F.cpay),bal=balOf(id);
   if(a===null||a<=0)return setMsg('cust','Enter the amount received.',true);
   if(a>bal+0.004)return setMsg('cust','That is more than the '+money(bal)+' owed.',true);
-  run('cust',async function(){await db.collection('ledger').add({cid:id,type:'payment',amount:a,day:today(),ts:Date.now(),by:ME.id||'',note:''});clearF(['cpay'])},'Payment of '+money(a)+' recorded.');
+  run('cust',async function(){await db.collection('ledger').add({cid:id,type:'payment',amount:a,day:today(),ts:Date.now(),by:ME.id||'',note:'',acct:F.cpacc||''});clearF(['cpay'])},'Payment of '+money(a)+' recorded.');
 }
 function deleteCustomer(id){
   run('cust',async function(){var es=S.ledger.filter(function(e){return e.cid===id});for(var i=0;i<es.length;i++)await db.doc('ledger/'+es[i].id).delete();await db.doc('customers/'+id).delete();openCust='';armed=''},'Customer removed.');
@@ -597,7 +740,7 @@ function vCredit(){
     var bal=balOf(c.id),hist=S.ledger.filter(function(e){return e.cid===c.id}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}).slice(0,30);
     h+='<div class="card"><div class="item" style="padding-top:0"><div><h2 style="margin:0">'+esc(c.name)+'</h2><div class="mute">'+esc(c.phone||'No phone number')+'</div></div><button class="btn ghost sm" data-act="closecust">Back to list</button></div>';
     h+='<div class="stat"><span class="mute">Balance owed</span><b class="'+(bal>0.004?'red':'')+'">'+esc(money(bal))+'</b></div>';
-    h+='<label for="cpay">Payment received</label><div class="row" style="flex-wrap:nowrap"><input id="cpay" inputmode="decimal" placeholder="Amount"><button class="btn" style="flex:none" data-act="paycust" data-id="'+esc(c.id)+'"'+(busy?' disabled':'')+'>Record payment</button></div>'+msgHtml('cust');
+    h+='<label for="cpay">Payment received</label>'+(S.accounts.length?'<select id="cpacc" aria-label="Paid into">'+accOptions(F.cpacc||'')+'</select>':'')+'<div class="row" style="flex-wrap:nowrap;margin-top:8px"><input id="cpay" inputmode="decimal" placeholder="Amount"><button class="btn" style="flex:none" data-act="paycust" data-id="'+esc(c.id)+'"'+(busy?' disabled':'')+'>Record payment</button></div>'+msgHtml('cust');
     h+='<div class="btnrow">'+(bal>0.004?'<button class="btn ghost sm" data-act="remind" data-id="'+esc(c.id)+'">Copy reminder message</button>':'')+(ME.admin&&bal<=0.004?'<button class="btn ghost sm" data-act="delcust" data-id="'+esc(c.id)+'">'+(armed==='c'+c.id?'Tap again to remove customer':'Remove customer')+'</button>':'')+'</div>';
     h+='<h3>History</h3>'+(hist.length?hist.map(function(e){var d=new Date(e.ts),pay=e.type==='payment';return '<div class="item"><div><b>'+(pay?'Payment received':'Bought on credit')+'</b><div class="mute">'+esc(e.day)+' '+d.toTimeString().slice(0,5)+'</div></div><b class="right '+(pay?'':'red')+'">'+(pay?'−':'+')+esc(money(e.amount))+'</b></div>'}).join(''):'<p class="empty">No credit history yet.</p>')+'</div>';
   }
@@ -618,7 +761,7 @@ function vCash(){
     h+='<div class="card"><h2>Cash in the till today</h2><label for="co">Cash in the till at the start of the day</label><input id="co" inputmode="decimal">'
       +'<div class="item"><span>Cash sales</span><b>'+esc(money(cs.cashSales))+'</b></div>'
       +'<div class="item"><span>Credit payments received</span><b>'+esc(money(cs.payments))+'</b></div>'
-      +'<div class="item"><span>Paid out of the till</span><b>−'+esc(money(cs.paidOut))+'</b></div>'
+      +'<div class="item"><span>Paid out of the till (payouts, expenses, purchases)</span><b>−'+esc(money(cs.paidOut))+'</b></div>'
       +'<div class="item"><b>Should be in the till</b><b style="font-size:1.25rem">'+esc(money(expected))+'</b></div></div>';
   }else if(!closed){
     h+='<div class="card"><h2>Cash-up</h2><p>Count the cash in the till, then close the day below. What the till should hold appears after you close.</p></div>';
@@ -644,8 +787,65 @@ function vCash(){
   return h;
 }
 
+/* ---------- Amharic / English ---------- */
+var AM={
+'Import your stock list':'የክምችት ዝርዝርዎን ያስገቡ','Choose any file with your products: Excel, CSV, JSON or text. The first sheet is used. Word and PDF files must be copied into Excel first. If you have no file ready, download the example and fill it in.':'ምርቶችዎ ያሉበትን ማንኛውንም ፋይል ይምረጡ፡ Excel፣ CSV፣ JSON ወይም ጽሑፍ። የመጀመሪያው ሉህ ይነበባል። Word እና PDF መጀመሪያ ወደ Excel መቅዳት አለባቸው። ፋይል ከሌለዎት ምሳሌውን አውርደው ይሙሉ።','Choose file':'ፋይል ምረጥ','Download example file':'ምሳሌ ፋይል አውርድ','No phone':'ስልክ የለም',
+'To let someone sell, use Share on this page and give them Contributor access. Contributors can sell, record credit and payments, receive stock and count the till. Only you can change prices, products, suppliers and see reports in this app.':'ሌላ ሰው እንዲሸጥ ለማድረግ በዚህ ገጽ «Share»ን ተጠቅመው የ«Contributor» መብት ይስጡት። እነሱ መሸጥ፣ ዱቤና ክፍያ መመዝገብ፣ ክምችት መቀበልና ካዝና መቁጠር ይችላሉ። ዋጋ፣ ምርትና አቅራቢ መቀየርና ሪፖርት ማየት የሚችሉት እርስዎ ብቻ ነዎት።','They can still read shop data, so share only with people you trust.':'የሱቁን መረጃ ማንበብ ይችላሉ፣ ስለዚህ የሚያምኑት ሰው ጋር ብቻ ያጋሩ።','Data is stored online and shared across your devices. Keep a file copy too.':'መረጃው በኢንተርኔት ላይ ተቀምጦ በመሳሪያዎችዎ መካከል ይጋራል። የፋይል ቅጂም ያስቀምጡ።',
+'Profit uses the cost price on each product. Products without a cost count their full price as profit.':'ትርፍ የሚሰላው በእያንዳንዱ ምርት የመግዣ ዋጋ ነው። የመግዣ ዋጋ የሌለው ምርት ሙሉ ዋጋው እንደ ትርፍ ይቆጠራል።','No batches with an expiry date yet. Add them with Receive stock in the Stock tab.':'የሚያበቃበት ቀን ያለው ክምችት የለም። በክምችት ክፍል «ክምችት ተቀበል» ብለው ይጨምሩ።','Match your columns':'አምዶችን አዛምድ','Not in my file':'በፋይሌ የለም','Skip it':'እለፈው','Cancel ':'ተወው','Price':'ዋጋ','Qty':'ብዛት','Day/Month/Year (14/12/2026)':'ቀን/ወር/ዓመት (14/12/2026)','Month/Day/Year (12/14/2026)':'ወር/ቀን/ዓመት (12/14/2026)','Update its price and add the stock':'ዋጋውን አዘምንና ክምችቱን ጨምር','If a product already exists':'ምርቱ ቀድሞ ካለ','Dates in your file are written as':'በፋይልዎ ያሉ ቀናት የተጻፉት እንደዚህ ነው','Product name':'የምርት ስም','Quantity in stock':'በክምችት ያለ ብዛት','Supplier ':'አቅራቢ',
+'Sell':'ሽያጭ','Stock':'ክምችት','Credit':'ዱቤ','Money':'ገንዘብ','Reports':'ሪፖርቶች','Shop':'ሱቅ','Owner':'ባለቤት','Cashier':'ገንዘብ ተቀባይ','View only':'ማየት ብቻ',
+'Sales today':'የዛሬ ሽያጭ','Add items':'እቃ ጨምር','Add':'ጨምር','Current sale':'አሁን ያለው ሽያጭ','Total':'ጠቅላላ','Cash':'ጥሬ ገንዘብ','On credit':'በዱቤ','Complete sale':'ሽያጩን አጠናቅቅ','Clear':'አጽዳ',
+'Scan a barcode or type a product name':'ባርኮድ ስካን ያድርጉ ወይም የምርት ስም ይጻፉ','e.g. Milk 1 L':'ለምሳሌ ወተት 1 ሊትር','Scan from photo':'ከፎቶ ስካን አድርግ',
+'No items yet. Scan a barcode or search above.':'እስካሁን ምንም እቃ የለም። ባርኮድ ስካን ያድርጉ ወይም ከላይ ይፈልጉ።','Customer':'ደንበኛ','Choose a customer':'ደንበኛ ይምረጡ','Or add a new customer':'ወይም አዲስ ደንበኛ ጨምር','Name':'ስም',
+'Last receipt':'የመጨረሻው ደረሰኝ','Copy':'ቅዳ','Save as text file':'እንደ ጽሑፍ ፋይል አስቀምጥ',"Today's sales":'የዛሬ ሽያጮች',
+'Set up your shop in three steps':'ሱቅዎን በሦስት ደረጃ ያዘጋጁ','Ask the owner to add products first.':'መጀመሪያ ባለቤቱ ምርቶችን እንዲጨምር ይጠይቁ።',
+'Products':'ምርቶች','Expiry':'የመጠቀሚያ ጊዜ','Purchases':'ግዢዎች','Add a product':'ምርት ጨምር','Barcode (optional)':'ባርኮድ (አማራጭ)','Supplier':'አቅራቢ','No supplier':'አቅራቢ የለም','Selling price':'የመሸጫ ዋጋ','Cost price (optional)':'የመግዣ ዋጋ (አማራጭ)','Cost price':'የመግዣ ዋጋ','Low-stock alert at':'ክምችት ሲያንስ አስጠንቅቅ በ','Low-stock alert':'ክምችት ሲያንስ አስጠንቅቅ','Barcode':'ባርኮድ',
+'Receive stock':'ክምችት ተቀበል','Product (type a name or scan the barcode)':'ምርት (ስም ይጻፉ ወይም ባርኮድ ስካን ያድርጉ)','Units received':'የተቀበሉት ብዛት','Expiry date (leave empty if none)':'የሚያበቃበት ቀን (ከሌለ ባዶ ይተዉ)','Add to stock':'ወደ ክምችት ጨምር',
+'Products and stock':'ምርቶችና ክምችት','Search products':'ምርት ፈልግ','Edit':'አርም','Save':'አስቀምጥ','Cancel':'ተወው','Delete':'ሰርዝ','Remove':'አስወግድ','Out of stock':'አልቋል','Low stock':'ክምችት ዝቅተኛ ነው','Loading…':'በመጫን ላይ…',
+'Batches by expiry date':'በሚያበቃበት ቀን የተደረደሩ ክምችቶች','Tap again to remove':'ለማስወገድ እንደገና ይንኩ','Tap again to delete':'ለመሰረዝ እንደገና ይንኩ',
+'Receive a purchase':'ግዢ ተቀበል','Use this when goods arrive from a supplier. It adds the stock, updates the cost price and records what you paid.':'ከአቅራቢ እቃ ሲመጣ ይህን ይጠቀሙ። ክምችቱን ይጨምራል፣ የመግዣ ዋጋውን ያዘምናል፣ የከፈሉትንም ይመዘግባል።','Units':'ብዛት','Buying price per unit':'የአንዱ የመግዣ ዋጋ','Expiry date':'የሚያበቃበት ቀን','Add item':'እቃ ጨምር','On this purchase':'በዚህ ግዢ ላይ','Amount paid now (empty = all)':'አሁን የከፈሉት (ባዶ = ሁሉም)','Paid from':'የተከፈለበት','Save purchase':'ግዢውን አስቀምጥ',
+'You owe suppliers':'ለአቅራቢዎች ዕዳ አለብዎት','Pay a supplier':'አቅራቢ ክፈል','Choose':'ይምረጡ','Amount':'መጠን','Record payment':'ክፍያ መዝግብ','Nothing owed.':'ምንም ዕዳ የለም።','Recent purchases':'የቅርብ ጊዜ ግዢዎች','No purchases yet.':'እስካሁን ግዢ የለም።','No supplier ':'አቅራቢ የለም',
+'Accounts':'መለያዎች','Expenses':'ወጪዎች','Till':'ካዝና','All your money':'ያለዎት ገንዘብ በሙሉ','Till plus every account below.':'ካዝናው እና ከታች ያሉት ሁሉም መለያዎች።','Cash (till)':'ጥሬ ገንዘብ (ካዝና)','Expected in the till now':'አሁን በካዝና ውስጥ መኖር ያለበት','Mobile money':'የሞባይል ገንዘብ','Bank':'ባንክ','Set balance':'ቀሪ ሂሳብ አስተካክል','Remove account':'መለያውን አስወግድ',
+'No other accounts yet. Add a bank or mobile money account below.':'ሌላ መለያ የለም። ከታች የባንክ ወይም የሞባይል ገንዘብ መለያ ይጨምሩ።','Add an account':'መለያ ጨምር','Type':'ዓይነት','Balance today':'የዛሬ ቀሪ ሂሳብ','Add account':'መለያ ጨምር','e.g. CBE or Telebirr':'ለምሳሌ ንግድ ባንክ ወይም ቴሌብር',
+'Move money':'ገንዘብ አንቀሳቅስ','For example, taking cash from the till to the bank.':'ለምሳሌ ከካዝና ጥሬ ገንዘብ ወደ ባንክ ማስገባት።','From':'ከ','To':'ወደ','Spent this month':'በዚህ ወር ያወጡት','Record an expense':'ወጪ መዝግብ','Note (optional)':'ማስታወሻ (አማራጭ)','Save expense':'ወጪውን አስቀምጥ','Recent expenses':'የቅርብ ጊዜ ወጪዎች','No expenses recorded yet.':'እስካሁን ወጪ አልተመዘገበም።','Cash taken from the till in the Till section also counts as an expense in reports.':'ከካዝና የወጣ ገንዘብም በሪፖርት ውስጥ እንደ ወጪ ይቆጠራል።',
+'Rent':'ኪራይ','Salary':'ደመወዝ','Electricity':'ኤሌክትሪክ','Transport':'ትራንስፖርት','Supplies':'አቅርቦቶች','Other':'ሌላ','Till payouts':'ከካዝና የወጣ',
+'Customers owe you':'ደንበኞች ዕዳ አለባቸው','Add a customer':'ደንበኛ ጨምር','Phone (optional)':'ስልክ (አማራጭ)','Save customer':'ደንበኛ አስቀምጥ','Customers':'ደንበኞች','Search customers':'ደንበኛ ፈልግ','Open':'ክፈት','Paid up':'ተከፍሏል','Back to list':'ወደ ዝርዝር ተመለስ','Balance owed':'ያለበት ዕዳ','Payment received':'የተቀበሉት ክፍያ','Copy reminder message':'የማስታወሻ መልዕክት ቅዳ','Remove customer':'ደንበኛ አስወግድ','Tap again to remove customer':'ለማስወገድ እንደገና ይንኩ','History':'ታሪክ','Bought on credit':'በዱቤ ገዝቷል','No credit history yet.':'እስካሁን የዱቤ ታሪክ የለም።','No phone number':'ስልክ ቁጥር የለም','Amount ':'መጠን',
+'No customers yet. Add one above, or choose On credit when you sell.':'እስካሁን ደንበኛ የለም። ከላይ ይጨምሩ ወይም ሲሸጡ «በዱቤ» ይምረጡ።',
+'Cash in the till today':'ዛሬ በካዝና ያለ ገንዘብ','Cash in the till at the start of the day':'ቀኑ ሲጀምር በካዝና ያለ ገንዘብ','Cash sales':'የጥሬ ገንዘብ ሽያጭ','Credit payments received':'የተቀበሉት የዱቤ ክፍያ','Paid out of the till (payouts, expenses, purchases)':'ከካዝና የወጣ (ወጪዎች፣ ግዢዎች)','Should be in the till':'በካዝና ውስጥ መኖር ያለበት',
+'Cash-up':'የቀን መዝጊያ ቆጠራ',"Today's count":'የዛሬ ቆጠራ','Should have been':'መሆን የነበረበት','Counted':'የተቆጠረ','Difference':'ልዩነት','Take to the bank':'ወደ ባንክ ውሰድ','Paid out of the till':'ከካዝና የወጣ','Record cash you take from the till for a supplier, transport or other costs.':'ለአቅራቢ፣ ለትራንስፖርት ወይም ለሌላ ወጪ ከካዝና የወሰዱትን ገንዘብ ይመዝግቡ።','What for':'ለምን','Record payout':'ወጪ መዝግብ','Close the day':'ቀኑን ዝጋ',"Update today's count":'የዛሬን ቆጠራ አዘምን','Update count':'ቆጠራ አዘምን','Cash counted in the till':'በካዝና የተቆጠረ ገንዘብ','Cash that stays in the till for tomorrow (empty = the start amount)':'ለነገ በካዝና የሚቀረው (ባዶ = የመጀመሪያው መጠን)','Note (optional) ':'ማስታወሻ (አማራጭ)','Past days':'ያለፉ ቀናት','No days closed yet.':'እስካሁን የተዘጋ ቀን የለም።','Balanced':'ሚዛናዊ',
+'Sales report':'የሽያጭ ሪፖርት','Period':'ጊዜ','Today':'ዛሬ','Last 7 days':'ያለፉት 7 ቀናት','Last 30 days':'ያለፉት 30 ቀናት','Last 90 days':'ያለፉት 90 ቀናት','Last 180 days':'ያለፉት 180 ቀናት','Revenue':'ገቢ','Sales':'ሽያጮች','Items sold':'የተሸጡ እቃዎች','Estimated profit':'ግምታዊ ትርፍ','Sold on credit':'በዱቤ የተሸጠ','Owed to you now':'አሁን የሚከፈልዎት',
+'Profit after expenses':'ከወጪ በኋላ ትርፍ','Profit on sales':'የሽያጭ ትርፍ','Net profit':'የተጣራ ትርፍ','Bought from suppliers':'ከአቅራቢዎች የተገዛ','Expenses by type':'ወጪዎች በዓይነት','Money and debts now':'አሁን ያለ ገንዘብና ዕዳ','Revenue per day':'የቀን ገቢ','Best sellers':'ምርጥ ሻጮች','No sales in this period.':'በዚህ ጊዜ ሽያጭ የለም።','Till check':'የካዝና ቁጥጥር','No days closed in this period.':'በዚህ ጊዜ የተዘጋ ቀን የለም።','Stock value':'የክምችት ዋጋ','At cost':'በመግዣ ዋጋ','At selling price':'በመሸጫ ዋጋ','Reorder list':'እንደገና የሚታዘዙ','Nothing is low on stock.':'ምንም እቃ አላነሰም።','Copy order':'ትዕዛዝ ቅዳ','No supplier set':'አቅራቢ አልተመረጠም','Reports are for the owner.':'ሪፖርቶች ለባለቤቱ ብቻ ናቸው።',
+'Shop details':'የሱቅ መረጃ','Shop name':'የሱቅ ስም','Currency label (e.g. ETB)':'የገንዘብ ምልክት (ለምሳሌ ETB)','Warn about expiry within (days)':'ከማብቃቱ በፊት አስጠንቅቅ (ቀናት)','Line at the bottom of receipts':'በደረሰኝ ታች የሚጻፍ መስመር','Save details':'መረጃ አስቀምጥ','Suppliers':'አቅራቢዎች','No suppliers yet.':'እስካሁን አቅራቢ የለም።','Phone':'ስልክ','Add supplier':'አቅራቢ ጨምር','Cashiers':'ገንዘብ ተቀባዮች','Backup and export':'ምትኬና ወደ ውጭ መላክ','Sales (CSV)':'ሽያጭ (CSV)','Stock (CSV)':'ክምችት (CSV)','Credit (CSV)':'ዱቤ (CSV)','Full backup (JSON)':'ሙሉ ምትኬ (JSON)','Free up space':'ቦታ አስለቅቅ','Save and remove old sales':'አስቀምጥና የድሮ ሽያጮችን አስወግድ',
+'Cash sales ':'የጥሬ ገንዘብ ሽያጭ','Money ':'ገንዘብ','English':'English'
+};
+var AMRX=[
+[/^Added (.+)\.$/,'$1 ተጨምሯል።'],[/^Sale recorded\.$/,'ሽያጩ ተመዝግቧል።'],[/^Saved\.$/,'ተቀምጧል።'],[/^Product removed\.$/,'ምርቱ ተወግዷል።'],[/^Customer removed\.$/,'ደንበኛው ተወግዷል።'],[/^Payout recorded\.$/,'ወጪው ተመዝግቧል።'],[/^Day closed\.$/,'ቀኑ ተዘግቷል።'],[/^Shop details saved\.$/,'የሱቅ መረጃ ተቀምጧል።'],
+[/^Expense recorded\.$/,'ወጪው ተመዝግቧል።'],[/^Expense removed\.$/,'ወጪው ተወግዷል።'],[/^Account removed\.$/,'መለያው ተወግዷል።'],[/^Balance updated\.$/,'ቀሪ ሂሳቡ ተዘምኗል።'],[/^Transfer removed\.$/,'ዝውውሩ ተወግዷል።'],[/^Purchase saved and stock added\.$/,'ግዢው ተቀምጦ ክምችቱ ተጨምሯል።'],[/^Copied\.$/,'ተቀድቷል።'],
+[/^Moved (.+)\.$/,'$1 ተዛውሯል።'],[/^Payment of (.+) recorded\.$/,'የ$1 ክፍያ ተመዝግቧል።'],[/^Added (\d+) × (.+) to stock\.$/,'$1 × $2 ወደ ክምችት ተጨምሯል።'],
+[/^Enter the amount received\.$/,'የተቀበሉትን መጠን ያስገቡ።'],[/^Enter the amount spent\.$/,'ያወጡትን መጠን ያስገቡ።'],[/^Enter a name for the account\.$/,'ለመለያው ስም ያስገቡ።'],[/^Choose where the money goes\.$/,'ገንዘቡ የሚሄድበትን ይምረጡ።'],[/^Choose two different accounts\.$/,'ሁለት የተለያዩ መለያዎችን ይምረጡ።'],[/^Enter the amount moved\.$/,'የተዛወረውን መጠን ያስገቡ።'],[/^Add at least one item first\.$/,'መጀመሪያ ቢያንስ አንድ እቃ ይጨምሩ።'],[/^Choose a supplier\.$/,'አቅራቢ ይምረጡ።'],[/^Enter the amount paid\.$/,'የከፈሉትን መጠን ያስገቡ።'],
+[/^Pick a product from the list, or scan its barcode\.$/,'ምርቱን ከዝርዝሩ ይምረጡ ወይም ባርኮዱን ስካን ያድርጉ።'],[/^Enter how many units arrived\.$/,'ስንት እንደመጣ ያስገቡ።'],[/^Enter how many units you bought\.$/,'ስንት እንደገዙ ያስገቡ።'],[/^Enter a name and a price\.$/,'ስም እና ዋጋ ያስገቡ።'],[/^Enter the customer name\.$/,'የደንበኛውን ስም ያስገቡ።'],[/^Enter the cash you counted\.$/,'የቆጠሩትን ገንዘብ ያስገቡ።'],[/^Enter the amount taken out\.$/,'የወጣውን መጠን ያስገቡ።'],[/^Write what the money was for\.$/,'ገንዘቡ ለምን እንደሆነ ይጻፉ።'],
+[/^Choose a customer, or type a new name, for a sale on credit\.$/,'ለዱቤ ሽያጭ ደንበኛ ይምረጡ ወይም አዲስ ስም ይጻፉ።'],[/^Couldn't save\. Check your connection and try again\.$/,'ማስቀመጥ አልተቻለም። ግንኙነትዎን ይፈትሹና እንደገና ይሞክሩ።'],[/^You don't have permission to change this\.$/,'ይህን ለመቀየር ፈቃድ የለዎትም።'],
+[/^(.+): only (\d+) in date in stock\.$/,'$1፡ ጊዜው ያላለፈ ክምችት $2 ብቻ ነው።'],[/^No product matches "(.*)"\. Add it in the Stock tab\.$/,'"$1" የሚል ምርት የለም። በክምችት ክፍል ይጨምሩት።'],[/^Several products match\. Tap the one you want\.$/,'ብዙ ምርቶች ተገኝተዋል። የሚፈልጉትን ይንኩ።'],
+[/^Short (.+)$/,'ጉድለት $1'],[/^Over (.+)$/,'ትርፍ $1'],[/^Unpaid (.+)$/,'ያልተከፈለ $1'],[/^Credit: (.*)$/,'ዱቤ፡ $1'],[/^(.+) is already in the list\.$/,'$1 ቀድሞ በዝርዝሩ ውስጥ አለ።'],[/^(.+) already exists\.$/,'$1 ቀድሞ አለ።'],
+[/^(\d+) sales? recorded( .*)?$/,'$1 ሽያጭ ተመዝግቧል$2'],[/^(.*) paid · (.*) on credit$/,'$1 የተከፈለ · $2 በዱቤ'],[/^(.*) · (.*) on credit$/,'$1 · $2 በዱቤ'],[/^(\d+) in stock$/,'$1 በክምችት'],[/^(.+) each$/,'የአንዱ $1'],[/^(\d+) customers? with a balance$/,'$1 ደንበኛ ዕዳ አለበት'],[/^(\d+) units? · (.+)$/,'$1 ብዛት · $2'],
+[/^Expires in (\d+) d$/,'በ$1 ቀን ያበቃል'],[/^Expires today$/,'ዛሬ ያበቃል'],[/^Expired (\d+) d ago$/,'ከ$1 ቀን በፊት አብቅቷል'],[/^(\d+) d left$/,'$1 ቀን ይቀራል'],[/^Expiry \((\d+)\)$/,'የመጠቀሚያ ጊዜ ($1)'],
+[/^(\d+) × (.+)$/,'$1 × $2'],[/^(\d+) sold · (.+)$/,'$1 ተሸጠ · $2'],[/^Closed at (.+)$/,'የተዘጋው በ$1'],[/^Total difference: (.*)$/,'ጠቅላላ ልዩነት፡ $1'],
+[/^Balance you really have in (.+)$/,'በ$1 ውስጥ በእርግጥ ያለዎት ቀሪ ሂሳብ'],[/^Sales older than (\d+) days are saved to a file, then removed\.$/,'ከ$1 ቀን በላይ የቆዩ ሽያጮች ወደ ፋይል ተቀምጠው ይወገዳሉ።'],[/^Import (\d+) products$/,'$1 ምርቶችን አስገባ'],[/^Done: (\d+) products added(.*)$/,'ተጠናቋል፡ $1 ምርቶች ተጨምረዋል$2'],[/^Read (\d+) rows from (.+)\. Check the column choices below\.$/,'ከ$2 $1 ረድፎች ተነበዋል። ከታች ያሉትን የአምድ ምርጫዎች ይፈትሹ።'],[/^(.+) → (.+)$/,function(m,a,b){return tx(a)+' → '+tx(b)}],[/^(.+) · (.+)$/,function(m,a,b){return a+' · '+tx(b)}],[/^Showing the first (\d+)\./,'የመጀመሪያዎቹ $1 ታይተዋል።'],[/^(\d+) days? closed\./,'$1 ቀን ተዘግቷል።']
+];
+function tx(core){
+  if(Object.prototype.hasOwnProperty.call(AM,core))return AM[core];
+  for(var i=0;i<AMRX.length;i++){var r=AMRX[i];if(r[0].test(core))return core.replace(r[0],r[1])}
+  return core;
+}
+function applyLang(){
+  if(lang!=='am')return;
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode&&n.parentNode.nodeName;return p==='SCRIPT'||p==='STYLE'||p==='TEXTAREA'?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),n,list=[];
+  while((n=w.nextNode()))list.push(n);
+  list.forEach(function(n){var v=n.nodeValue,c=v.trim();if(!c)return;var t=tx(c);if(t!==c)n.nodeValue=v.replace(c,t)});
+  Array.prototype.forEach.call(document.querySelectorAll('[placeholder],[aria-label]'),function(el){['placeholder','aria-label'].forEach(function(a){var v=el.getAttribute(a);if(v){var t=tx(v);if(t!==v)el.setAttribute(a,t)}})});
+}
+
 /* ---------- main render ---------- */
-var TABS=[['sell','Sell'],['stock','Stock'],['credit','Credit'],['cash','Cash'],['rep','Reports'],['shop','Shop']];
+var TABS=[['sell','Sell'],['stock','Stock'],['credit','Credit'],['cash','Money'],['rep','Reports'],['shop','Shop']];
 function render(){
   if(dbMissing){$('#view').innerHTML='<div class="card"><h2>Shop data isn\'t available here</h2><p>Open this page in Claude while signed in. Your products, stock and sales are saved online and will load there.</p></div>';$('#nav').innerHTML='';return}
   var view=$('#view'),ae=document.activeElement,fid=ae&&view.contains(ae)&&ae.id?ae.id:null,ss=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null,sy=window.scrollY;
@@ -653,14 +853,15 @@ function render(){
   if(!tabs.some(function(t){return t[0]===tab}))tab='sell';
   var alerts=expAlerts();
   $('#nav').innerHTML=tabs.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+(t[0]==='stock'&&alerts?'<span class="dot">'+alerts+'</span>':'')+'</button>'}).join('');
-  $('#shopname').textContent=S.shop.name||'Mini Market Manager';
-  $('#today').textContent=new Date().toDateString();
+  $('#shopname').textContent=S.shop.name||'Merry Asbeza';
+  $('#today').textContent=lang==='am'?(function(){try{return new Date().toLocaleDateString('am-ET-u-ca-gregory',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}catch(e){return new Date().toDateString()}})():new Date().toDateString();
+  $('#langbtn').textContent=lang==='am'?'English':'አማርኛ';
   var r=$('#role');r.textContent=ME.admin?'Owner':ME.write===false?'View only':'Cashier';
   var n='';
   if(slow&&!ready)n='<div class="banner">Can\'t reach the shared shop data yet. Showing what was saved on this device. Changes will sync when the connection returns.</div>';
   else if(ME.write===false)n='<div class="banner">You can look at the shop data but not change it. Ask the owner for Contributor access.</div>';
   $('#notice').innerHTML=n;
-  var fn={sell:vSell,stock:vStock,credit:vCredit,cash:vCash,rep:vReports,shop:vShop}[tab];
+  var fn={sell:vSell,stock:vStock,credit:vCredit,cash:vMoney,rep:vReports,shop:vShop}[tab];
   view.innerHTML=fn();
   Array.prototype.forEach.call(view.querySelectorAll('input,select,textarea'),function(el){
     if(el.type==='file')return;
@@ -670,6 +871,7 @@ function render(){
     else if(tab==='shop'){var m={sn:S.shop.name||'',sc:S.shop.currency||'',sw:S.shop.warnDays?String(S.shop.warnDays):'',sr:S.shop.receiptNote||''};if(id in m){el.value=m[id]}}
   });
   if(fid){var el=document.getElementById(fid);if(el){el.focus({preventScroll:true});if(ss&&el.setSelectionRange&&/text|search|tel|number|^$/.test(el.type||''))try{el.setSelectionRange(ss[0],ss[1])}catch(e){}}}
+  applyLang();
   window.scrollTo(0,sy);
   // resolve cashier names for recent sales
   var ids={};S.sales.slice(0,30).forEach(function(s){if(s.by&&!(s.by in names))ids[s.by]=1});
@@ -715,6 +917,21 @@ document.addEventListener('click',function(e){
     case 'remind':copyText('cust',reminder(id));break;
     case 'delcust':arm('c'+id,function(){deleteCustomer(id)});break;
     case 'payout':addPayout();break;
+    case 'lang':lang=lang==='am'?'en':'am';try{localStorage.setItem('mm-lang',lang)}catch(x){}schedule();break;
+    case 'mv':moneyView=t.dataset.v;armed='';schedule();break;
+    case 'acadd':addAccount();break;
+    case 'adj':openAdj(id);break;
+    case 'adjsave':saveAdj();break;
+    case 'adjx':adjId='';schedule();break;
+    case 'acdel':arm('a'+id,function(){deleteAccount(id)});break;
+    case 'mvadd':addMove();break;
+    case 'mvdel':arm('m'+id,function(){removeMove(id)});break;
+    case 'exadd':addExpense();break;
+    case 'exdel':arm('x'+id,function(){removeExpense(id)});break;
+    case 'pline':addPLine();break;
+    case 'pdel':pcart.splice(+id,1);schedule();break;
+    case 'psave':savePurchase();break;
+    case 'spay':paySupplier();break;
     case 'delpo':arm('o'+id,function(){removePayout(id)});break;
     case 'closeday':closeDay();break;
     case 'expledger':exportLedger();break;
@@ -735,6 +952,7 @@ document.addEventListener('change',function(e){
 });
 
 /* ---------- boot ---------- */
+try{lang=localStorage.getItem('mm-lang')==='am'?'am':'en'}catch(e){}
 render();
 if(window.MM){MM.onChange=schedule;var so=document.getElementById('signout');if(so)so.onclick=MM.signOut}
 (async function(){
