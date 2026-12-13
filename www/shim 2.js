@@ -1,0 +1,123 @@
+/* Connects the shop app to Firebase: sign-in, Owner/Cashier roles, shared data, file saving. */
+(function(){
+"use strict";
+var cfg=window.FIREBASE_CONFIG||{};
+var MM=window.MM={role:null,name:'',uid:'',staff:[],names:{},onChange:function(){},signOut:function(){},addCashier:null,removeCashier:null};
+var fs=null,auth=null,second=null,resolveReady,readyP=new Promise(function(r){resolveReady=r});
+var dbgLines=[];
+function dbg(t){dbgLines.push(String(t).slice(0,160));if(dbgLines.length>4)dbgLines.shift();var d=document.getElementById('ax_dbg');if(d)d.textContent=dbgText()}
+function dbgText(){return 'Project: '+(cfg.projectId||'none')+(dbgLines.length?'\n'+dbgLines.join('\n'):'')}
+function tmo(p,ms,label){return new Promise(function(res,rej){var t=setTimeout(function(){rej({code:'timeout',message:label||'timeout'})},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})})}
+window.addEventListener('error',function(e){dbg('JS error: '+(e.message||e))});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason||{};dbg('Error: '+(r.code||'')+' '+(r.message||r))});
+function resetApp(){try{localStorage.clear();sessionStorage.clear()}catch(e){}try{if(indexedDB.databases)indexedDB.databases().then(function(l){l.forEach(function(d){try{indexedDB.deleteDatabase(d.name)}catch(e){}})})}catch(e){}setTimeout(function(){location.reload()},600)}
+function dbgBox(){return '<pre id="ax_dbg" style="white-space:pre-wrap;font-size:.72rem;color:#6b5659;margin:14px 0 0">'+esc(dbgText())+'</pre><button class="link" id="ax_reset">Reset this app</button>'}
+function el(t,a,h){var e=document.createElement(t);for(var k in a||{})e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var css='#authx{position:fixed;inset:0;z-index:99;background:var(--bg,#ffffff);color:var(--ink,#251518);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}#authx .box{width:100%;max-width:380px;background:var(--card,#fff);border:1px solid var(--line,#ead9db);border-radius:12px;padding:20px}#authx h1{margin:0 0 4px;font-size:1.4rem}#authx p{margin:6px 0 12px;color:var(--mute,#6b5659)}#authx label{display:block;font-weight:600;margin:10px 0 4px;font-size:.9rem}#authx input{width:100%;padding:12px;border:1px solid var(--line,#ead9db);border-radius:8px;font:inherit;background:var(--bg,#ffffff);color:inherit}#authx button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:8px;background:var(--green,#7b1e2e);color:var(--onGreen,#fff);font:inherit;font-weight:700}#authx button.link{background:none;color:var(--green,#7b1e2e);padding:8px;margin-top:6px;font-weight:600}#authx .err{color:var(--red,#b3261e);min-height:1.3em;margin-top:8px;font-weight:600}';
+function authBox(){var o=document.getElementById('authx');if(!o){document.head.appendChild(el('style',{},css));o=el('div',{id:'authx'});document.body.appendChild(o)}return o}
+function hideAuth(){var o=document.getElementById('authx');if(o)o.remove()}
+function showMsg(title,body,btn,fn){var o=authBox();o.innerHTML='<div class="box"><h1>'+esc(title)+'</h1><p>'+body+'</p>'+(btn?'<button id="axb">'+esc(btn)+'</button>':'')+dbgBox()+'</div>';if(btn)o.querySelector('#axb').onclick=fn;wireReset(o)}
+function wireReset(o){var b=o.querySelector('#ax_reset');if(b)b.onclick=resetApp}
+function niceErr(e){var c=e&&e.code||'';
+  if(/invalid-email/.test(c))return 'That email address does not look right.';
+  if(/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c))return 'Wrong email or password.';
+  if(/email-already/.test(c))return 'That email already has an account. Sign in instead.';
+  if(/weak-password/.test(c))return 'Password must be at least 6 characters.';
+  if(/timeout/.test(c))return 'Taking too long. Check your internet, then try again.';
+  if(/network/.test(c))return 'No internet. Connect and try again.';
+  if(/too-many/.test(c))return 'Too many tries. Wait a few minutes.';
+  if(/operation-not-allowed/.test(c))return 'Email sign-in is not turned on in Firebase (SETUP.md step 3).';
+  if(/permission-denied/.test(c))return 'Not allowed. Check the security rules (SETUP.md step 5).';
+  return 'Something went wrong ('+(c||'unknown')+').'}
+
+function loginForm(ownerExists){
+  var first=!ownerExists,o=authBox();
+  o.innerHTML='<div class="box"><svg viewBox="0 0 64 64" width="56" height="56" style="display:block;margin-bottom:10px"><rect width="64" height="64" rx="16" fill="#7b1e2e"/><path d="M12 17h6.5l5.2 21.5a2.6 2.6 0 0 0 2.5 2H45a2.6 2.6 0 0 0 2.5-1.9L51.5 24H21.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27.5 29.5h19l-2 7.5h-14.5z" fill="#fff" opacity=".28"/><circle cx="28.5" cy="48.5" r="3.6" fill="#fff"/><circle cx="43.5" cy="48.5" r="3.6" fill="#fff"/><path d="M36.5 14.5c1.2-2 4.4-1.6 4.4.9 0 1.8-2.4 3.4-4.4 5-2-1.6-4.4-3.2-4.4-5 0-2.5 3.2-2.9 4.4-.9z" fill="#ffd84d"/></svg><h1>Merry Asbeza</h1><p>'+(first?'First time here. Create the <b>owner</b> account. Only one owner can be created.':'Sign in to open the shop.')+'</p>'+(first?'<label for="ax_n">Your name</label><input id="ax_n" autocomplete="name">':'')+'<label for="ax_e">Email</label><input id="ax_e" type="email" autocomplete="username" inputmode="email"><label for="ax_p">Password</label><input id="ax_p" type="password" autocomplete="'+(first?'new-password':'current-password')+'"><div class="err" id="ax_err" role="status"></div><button id="ax_go">'+(first?'Create owner account':'Sign in')+'</button>'+(first?'':'<button class="link" id="ax_fp">Forgot password</button>')+'</div>'+dbgBox()+'';
+  wireReset(o);
+  var err=o.querySelector('#ax_err');
+  function v(i){return (o.querySelector('#'+i)||{value:''}).value.trim()}
+  o.querySelector('#ax_go').onclick=async function(){
+    var em=v('ax_e'),pw=o.querySelector('#ax_p').value;err.textContent='';
+    if(!em||!pw){err.textContent='Enter your email and password.';return}
+    if(first&&!v('ax_n')){err.textContent='Enter your name.';return}
+    this.disabled=true;
+    try{
+      if(first){creating=true;var cr=await tmo(auth.createUserWithEmailAndPassword(em,pw),25000,'create account');
+        try{await tmo(fs.doc('owner/main').set({uid:cr.user.uid,name:v('ax_n'),email:em,ts:Date.now()}),25000,'save owner')}
+        catch(e2){creating=false;try{await cr.user.delete()}catch(x){}throw e2}
+        creating=false;route(cr.user)}
+      else await tmo(auth.signInWithEmailAndPassword(em,pw),25000,'sign in');
+    }catch(e){creating=false;err.textContent=niceErr(e);dbg((e&&e.code||'')+' '+(e&&e.message||''));this.disabled=false}
+  };
+  var fp=o.querySelector('#ax_fp');if(fp)fp.onclick=async function(){var em=v('ax_e');if(!em){err.textContent='Type your email above first.';return}try{await auth.sendPasswordResetEmail(em);err.style.color='var(--ok,#23704a)';err.textContent='A reset link was sent to '+em+'.'}catch(e){err.textContent=niceErr(e)}};
+}
+
+var creating=false,isReady=false;
+async function route(user){
+  if(creating)return;
+  if(isReady&&(!user||user.uid!==MM.uid)){location.reload();return}
+  if(isReady)return;
+  if(!user){
+    try{var od=await tmo(fs.doc('owner/main').get({source:'server'}),15000,'read owner');loginForm(od.exists)}
+    catch(e){dbg('owner read: '+(e&&e.code||'')+' '+(e&&e.message||''));try{var od2=await tmo(fs.doc('owner/main').get(),8000,'read owner cache');loginForm(od2.exists)}catch(e2){dbg('cache read: '+(e2&&e2.code||''));showMsg('No connection','The first sign-in needs internet. Connect and try again.','Try again',function(){route(null)})}}
+    return;
+  }
+  MM.uid=user.uid;
+  try{
+    var ow=await fs.doc('owner/main').get();
+    if(ow.exists&&ow.data().uid===user.uid){MM.role='owner';MM.name=ow.data().name||''}
+    else{var st=await fs.doc('staff/'+user.uid).get();
+      if(st.exists){MM.role='cashier';MM.name=st.data().name||''}
+      else{MM.role=null;showMsg('No access yet','This account ('+esc(user.email)+') has not been added by the owner. Ask the owner to add you as a cashier, then sign in again.','Sign out',function(){MM.signOut()});return}}
+  }catch(e){dbg('open shop: '+(e&&e.code||'')+' '+(e&&e.message||''));showMsg('Cannot open the shop',esc(niceErr(e)),'Sign out',function(){MM.signOut()});return}
+  watchNames();hideAuth();isReady=true;resolveReady();
+}
+var namesOn=false;
+function watchNames(){
+  if(namesOn)return;namesOn=true;
+  fs.doc('owner/main').onSnapshot(function(d){if(d.exists){MM.names[d.data().uid]=d.data().name||'Owner';MM.onChange()}},function(){});
+  fs.collection('staff').onSnapshot(function(s){MM.staff=s.docs.map(function(d){return Object.assign({},d.data(),{uid:d.id})}).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});MM.staff.forEach(function(x){MM.names[x.uid]=x.name||'Cashier'});MM.onChange()},function(){});
+}
+MM.signOut=function(){var done=false;function go(){if(done)return;done=true;resetApp()}try{if(auth)auth.signOut().then(go,go)}catch(e){go()}setTimeout(go,2500)};
+MM.addCashier=async function(name,email,pw){
+  if(MM.role!=='owner')throw {code:'permission-denied'};
+  if(!second)second=firebase.initializeApp(cfg,'second');
+  var cr=await second.auth().createUserWithEmailAndPassword(email,pw);
+  var uid=cr.user.uid;await second.auth().signOut();
+  await fs.doc('staff/'+uid).set({name:name,email:email,role:'cashier',ts:Date.now()});
+};
+MM.removeCashier=function(uid){return fs.doc('staff/'+uid).delete()};
+MM.niceErr=niceErr;
+
+function init(){
+  if(!window.firebase||!cfg.apiKey||/^PASTE/.test(cfg.apiKey)){showMsg('Setup needed','Firebase is not connected yet. Open <b>www/firebase-config.js</b> and paste your Firebase settings (SETUP.md, step 4), then build the app again.');return}
+  try{
+    firebase.initializeApp(cfg);auth=firebase.auth();fs=firebase.firestore();
+    try{fs.settings({experimentalForceLongPolling:true,merge:true})}catch(e){}
+    fs.enablePersistence({synchronizeTabs:false}).catch(function(){});
+  }catch(e){showMsg('Setup problem','Firebase settings look wrong: '+esc(e.message||e));return}
+  auth.onAuthStateChanged(function(u){route(u)});
+}
+
+var userApi={
+  me:async function(){return {id:MM.uid,name:MM.name,canEdit:MM.role==='owner'}},
+  can:async function(){return true},
+  profiles:async function(ids){var o={};ids.forEach(function(i){o[i]={name:MM.names[i]||''}});return o}
+};
+var dbApi={collection:function(c){return fs.collection(c)},doc:function(p){return fs.doc(p)}};
+var dlApi={save:async function(r){
+  var name=r.filename,data=r.data,isCsv=/\.csv$/i.test(name);
+  var text=typeof data==='string'?(isCsv?'﻿'+data:data):null,cap=window.Capacitor,P=cap&&cap.Plugins;
+  if(cap&&cap.isNativePlatform&&cap.isNativePlatform()&&P&&P.Filesystem&&P.Share&&text!==null){
+    var w=await P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});
+    await P.Share.share({title:name,url:w.uri,dialogTitle:'Save or send '+name});return {status:'saved'}}
+  var blob=data instanceof Blob?data:new Blob([text!==null?text:data],{type:'application/octet-stream'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);return {status:'saved'}}};
+window.claude={use:async function(n){
+  if(n==='user'){await readyP;return userApi}
+  if(n==='db'){await readyP;return dbApi}
+  if(n==='downloads')return dlApi;
+  return null}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
