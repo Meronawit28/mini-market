@@ -187,7 +187,7 @@ function start(){
   var cutoff=addDays(-LIVE_DAYS),cutL=addDays(-LIVE_LONG);
   listen(db.collection('products'),function(s){S.products=mapDocs(s,true).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')})});
   listen(db.collection('batches'),function(s){var all=mapDocs(s,true);S.batches=all.filter(function(b){return b.qty>0});S.negBatches=all.filter(function(b){return b.qty<0})});
-  listen(db.collection('refunds').where('day','>=',cutL),function(s){S.refunds=mapDocs(s,true)});
+  if(ME.admin)listen(db.collection('refunds').where('day','>=',cutL),function(s){S.refunds=mapDocs(s,true)});
   listen(db.collection('stockmoves').where('day','>=',cutoff),function(s){S.stockmoves=mapDocs(s,true).sort(function(a,b){return (b.ts||0)-(a.ts||0)})});
   listen(db.collection('sessions').where('day','>=',cutL),function(s){S.sessions=mapDocs(s,true).sort(function(a,b){return (b.openedTs||0)-(a.openedTs||0)})});
   listen(db.collection('suppliers'),function(s){S.suppliers=mapDocs(s,true).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')})});
@@ -195,12 +195,12 @@ function start(){
   listen(db.collection('customers'),function(s){S.customers=mapDocs(s,true).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')})});
   listen(db.collection('ledger'),function(s){S.ledger=mapDocs(s,true)});
   listen(db.collection('payouts').where('day','>=',cutL),function(s){S.payouts=mapDocs(s,true)});
-  listen(db.collection('cashups').where('day','>=',cutL),function(s){S.cashups=mapDocs(s,true)});
-  listen(db.collection('accounts'),function(s){S.accounts=mapDocs(s,true).sort(function(a,b){return (a.ts||0)-(b.ts||0)});if(ME.admin&&S.accounts.length){var mn=S.accounts.reduce(function(m,a){return a.since&&a.since<m?a.since:m},today());if(mn<liveStart('sales'))ensureRange(mn)}});
-  listen(db.collection('expenses').where('day','>=',cutL),function(s){S.expenses=mapDocs(s,true)});
-  listen(db.collection('purchases'),function(s){S.purchases=mapDocs(s,true)});
-  listen(db.collection('suppay'),function(s){S.suppay=mapDocs(s,true)});
-  listen(db.collection('moves').where('day','>=',cutL),function(s){S.moves=mapDocs(s,true)});
+  if(ME.admin)listen(db.collection('cashups').where('day','>=',cutL),function(s){S.cashups=mapDocs(s,true)});
+  if(ME.admin)listen(db.collection('accounts'),function(s){S.accounts=mapDocs(s,true).sort(function(a,b){return (a.ts||0)-(b.ts||0)});if(ME.admin&&S.accounts.length){var mn=S.accounts.reduce(function(m,a){return a.since&&a.since<m?a.since:m},today());if(mn<liveStart('sales'))ensureRange(mn)}});
+  if(ME.admin)listen(db.collection('expenses').where('day','>=',cutL),function(s){S.expenses=mapDocs(s,true)});
+  if(ME.admin)listen(db.collection('purchases'),function(s){S.purchases=mapDocs(s,true)});
+  if(ME.admin)listen(db.collection('suppay'),function(s){S.suppay=mapDocs(s,true)});
+  if(ME.admin)listen(db.collection('moves').where('day','>=',cutL),function(s){S.moves=mapDocs(s,true)});
   db.doc('settings/shop').onSnapshot(function(s){S.shop=s.exists?s.data():{};schedule()},function(){});
   setTimeout(function(){if(!ready){slow=true;schedule()}},LOAD_TIMEOUT);
 }

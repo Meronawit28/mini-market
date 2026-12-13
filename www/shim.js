@@ -43,15 +43,16 @@ function loginForm(ownerExists){
     var em=v('ax_e'),pw=o.querySelector('#ax_p').value;err.textContent='';
     if(!em||!pw){err.textContent='Enter your email and password.';return}
     if(first&&!v('ax_n')){err.textContent='Enter your name.';return}
-    this.disabled=true;
+    var gob=this,gol=gob.textContent;gob.disabled=true;gob.textContent=first?'Creating…':'Signing in…';
     try{
       if(first){creating=true;var cr=await tmo(auth.createUserWithEmailAndPassword(em,pw),25000,'create account');
         try{await tmo(fs.doc('owner/main').set({uid:cr.user.uid,name:v('ax_n'),email:em,ts:Date.now()}),25000,'save owner')}
         catch(e2){creating=false;try{await cr.user.delete()}catch(x){}throw e2}
         creating=false;route(cr.user)}
       else await tmo(auth.signInWithEmailAndPassword(em,pw),25000,'sign in');
-    }catch(e){creating=false;err.textContent=niceErr(e);dbg((e&&e.code||'')+' '+(e&&e.message||''));this.disabled=false}
+    }catch(e){creating=false;err.textContent=niceErr(e);dbg((e&&e.code||'')+' '+(e&&e.message||''));gob.disabled=false;gob.textContent=gol}
   };
+  o.querySelectorAll('input').forEach(function(i){i.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();o.querySelector('#ax_go').click()}})});
   o.querySelector('#ax_tg').onclick=function(){loginForm(first)};
   var fp=o.querySelector('#ax_fp');if(fp)fp.onclick=async function(){var em=v('ax_e');if(!em){err.textContent='Type your email above first.';return}try{await auth.sendPasswordResetEmail(em);err.style.color='var(--ok,#23704a)';err.textContent='A reset link was sent to '+em+'.'}catch(e){err.textContent=niceErr(e)}};
 }
@@ -73,7 +74,7 @@ async function route(user){
       if(st.exists&&st.data().active===false){MM.role=null;showMsg('Account deactivated','This account ('+esc(user.email)+') has been switched off by the owner. Ask the owner if you think this is a mistake.','Sign out',function(){MM.signOut()});return}
       if(st.exists){MM.role='cashier';MM.name=st.data().name||'';MM.perms=st.data().perms||null}
       else{MM.role=null;showMsg('No access yet','This account ('+esc(user.email)+') has not been added by the owner. Ask the owner to add you as a cashier, then sign in again.','Sign out',function(){MM.signOut()});return}}
-  }catch(e){dbg('open shop: '+(e&&e.code||'')+' '+(e&&e.message||''));showMsg('Cannot open the shop',esc(niceErr(e)),'Sign out',function(){MM.signOut()});return}
+  }catch(e){if(e&&e.code==='permission-denied'){MM.role=null;showMsg('No access yet','This account ('+esc(user.email)+') has not been added by the owner. Ask the owner to add you as a cashier, then sign in again.','Sign out',function(){MM.signOut()});return}dbg('open shop: '+(e&&e.code||'')+' '+(e&&e.message||''));showMsg('Cannot open the shop',esc(niceErr(e)),'Sign out',function(){MM.signOut()});return}
   watchNames();hideAuth();isReady=true;resolveReady();logLogin();
 }
 function logLogin(){
@@ -84,8 +85,10 @@ var namesOn=false;
 function watchNames(){
   if(namesOn)return;namesOn=true;
   fs.doc('owner/main').onSnapshot(function(d){if(d.exists){MM.names[d.data().uid]=d.data().name||'Owner';MM.onChange()}},function(){});
+  if(MM.role!=='owner'){fs.doc('staff/'+MM.uid).onSnapshot(function(d){if(d.exists){MM.names[MM.uid]=d.data().name||'Cashier';MM.onChange()}},function(){});return}
   fs.collection('staff').onSnapshot(function(s){MM.staff=s.docs.map(function(d){return Object.assign({},d.data(),{uid:d.id})}).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});MM.staff.forEach(function(x){MM.names[x.uid]=x.name||'Cashier'});MM.onChange()},function(){});
 }
+document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest&&ev.target.closest('#signout');if(!t)return;ev.preventDefault();t.disabled=true;t.textContent='Signing out…';MM.signOut()},true);
 MM.signOut=function(){var done=false;function go(){if(done)return;done=true;try{localStorage.clear();sessionStorage.clear()}catch(e){}location.reload()}Promise.resolve().then(function(){return auth&&auth.signOut()}).then(function(){return fs.terminate()}).then(function(){return fs.clearPersistence()}).then(go,go);setTimeout(go,4000)};
 MM.addCashier=async function(name,email,pw){
   if(MM.role!=='owner')throw {code:'permission-denied'};
