@@ -25,18 +25,20 @@ jobs:
             cat > $R/drawable/splash.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-            <item><shape android:shape="rectangle"><solid android:color="#1F4D3A"/></shape></item>
+            <item><shape android:shape="rectangle"><solid android:color="#7B1E2E"/></shape></item>
           </layer-list>
           XML
           fi
           cat > $R/values/mm_icon_colors.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
-          <resources><color name="mm_icon_bg">#1F4D3A</color></resources>
+          <resources><color name="mm_icon_bg">#7B1E2E</color></resources>
           XML
           cat > $R/drawable/mm_icon_fg.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#FFD84D" android:pathData="M34,38h40v6h-40z M38,48h32l-4,20h-24z"/>
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M30,36h5l5,20h22l4,-14h-31"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M43,59.5m-3.4,0a3.4,3.4 0 1,1 6.8,0a3.4,3.4 0 1,1 -6.8,0 M58,59.5m-3.4,0a3.4,3.4 0 1,1 6.8,0a3.4,3.4 0 1,1 -6.8,0"/>
+            <path android:fillColor="#FFD84D" android:pathData="M52,32c1.2,-2 4.2,-1.6 4.2,0.8 0,1.8 -2.3,3.2 -4.2,4.7 -1.9,-1.5 -4.2,-2.9 -4.2,-4.7 0,-2.4 3,-2.8 4.2,-0.8z"/>
           </vector>
           XML
           for n in ic_launcher ic_launcher_round; do
@@ -48,6 +50,7 @@ jobs:
           </adaptive-icon>
           XML
           done
+          sed -i 's#>Mini Market<#>Merry Asbeza<#' $R/values/strings.xml
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 26/' android/variables.gradle
           grep -rn "mipmap/ic_launcher_foreground\|drawable/ic_launcher_foreground" $R || true
       - name: Build debug APK
