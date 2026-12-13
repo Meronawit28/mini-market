@@ -31,9 +31,11 @@ function niceErr(e){var c=e&&e.code||'';
   if(/permission-denied/.test(c))return 'Not allowed. Check the security rules (SETUP.md step 5).';
   return 'Something went wrong ('+(c||'unknown')+').'}
 
+var creating=false,isReady=false;
 function loginForm(ownerExists){
+  if(isReady)return;
   var first=!ownerExists,o=authBox();
-  o.innerHTML='<div class="box"><svg viewBox="0 0 64 64" width="56" height="56" style="display:block;margin-bottom:10px"><rect width="64" height="64" rx="16" fill="#7b1e2e"/><path d="M12 17h6.5l5.2 21.5a2.6 2.6 0 0 0 2.5 2H45a2.6 2.6 0 0 0 2.5-1.9L51.5 24H21.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27.5 29.5h19l-2 7.5h-14.5z" fill="#fff" opacity=".28"/><circle cx="28.5" cy="48.5" r="3.6" fill="#fff"/><circle cx="43.5" cy="48.5" r="3.6" fill="#fff"/><path d="M36.5 14.5c1.2-2 4.4-1.6 4.4.9 0 1.8-2.4 3.4-4.4 5-2-1.6-4.4-3.2-4.4-5 0-2.5 3.2-2.9 4.4-.9z" fill="#ffd84d"/></svg><h1>Merry Asbeza</h1><p>'+(first?'First time here. Create the <b>owner</b> account. Only one owner can be created.':'Sign in to open the shop.')+'</p>'+(first?'<label for="ax_n">Your name</label><input id="ax_n" autocomplete="name">':'')+'<label for="ax_e">Email</label><input id="ax_e" type="email" autocomplete="username" inputmode="email"><label for="ax_p">Password</label><input id="ax_p" type="password" autocomplete="'+(first?'new-password':'current-password')+'"><div class="err" id="ax_err" role="status"></div><button id="ax_go">'+(first?'Create owner account':'Sign in')+'</button>'+(first?'':'<button class="link" id="ax_fp">Forgot password</button>')+'</div>'+dbgBox()+'';
+  o.innerHTML='<div class="box"><svg viewBox="0 0 64 64" width="56" height="56" style="display:block;margin-bottom:10px"><rect width="64" height="64" rx="16" fill="#7b1e2e"/><path d="M12 17h6.5l5.2 21.5a2.6 2.6 0 0 0 2.5 2H45a2.6 2.6 0 0 0 2.5-1.9L51.5 24H21.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27.5 29.5h19l-2 7.5h-14.5z" fill="#fff" opacity=".28"/><circle cx="28.5" cy="48.5" r="3.6" fill="#fff"/><circle cx="43.5" cy="48.5" r="3.6" fill="#fff"/><path d="M36.5 14.5c1.2-2 4.4-1.6 4.4.9 0 1.8-2.4 3.4-4.4 5-2-1.6-4.4-3.2-4.4-5 0-2.5 3.2-2.9 4.4-.9z" fill="#ffd84d"/></svg><h1>Merry Asbeza</h1><p>'+(first?'First time here. Create the <b>owner</b> account. Only one owner can be created.':'Sign in to open the shop.')+'</p>'+(first?'<label for="ax_n">Your name</label><input id="ax_n" autocomplete="name">':'')+'<label for="ax_e">Email</label><input id="ax_e" type="email" autocomplete="username" inputmode="email"><label for="ax_p">Password</label><input id="ax_p" type="password" autocomplete="'+(first?'new-password':'current-password')+'"><div class="err" id="ax_err" role="status"></div><button id="ax_go">'+(first?'Create owner account':'Sign in')+'</button>'+(first?'':'<button class="link" id="ax_fp">Forgot password</button>')+'<button class="link" id="ax_tg">'+(first?'I already have an account':'First time here? Create the owner account')+'</button></div>'+dbgBox()+'';
   wireReset(o);
   var err=o.querySelector('#ax_err');
   function v(i){return (o.querySelector('#'+i)||{value:''}).value.trim()}
@@ -50,17 +52,17 @@ function loginForm(ownerExists){
       else await tmo(auth.signInWithEmailAndPassword(em,pw),25000,'sign in');
     }catch(e){creating=false;err.textContent=niceErr(e);dbg((e&&e.code||'')+' '+(e&&e.message||''));this.disabled=false}
   };
+  o.querySelector('#ax_tg').onclick=function(){loginForm(first)};
   var fp=o.querySelector('#ax_fp');if(fp)fp.onclick=async function(){var em=v('ax_e');if(!em){err.textContent='Type your email above first.';return}try{await auth.sendPasswordResetEmail(em);err.style.color='var(--ok,#23704a)';err.textContent='A reset link was sent to '+em+'.'}catch(e){err.textContent=niceErr(e)}};
 }
 
-var creating=false,isReady=false;
+
 async function route(user){
   if(creating)return;
   if(isReady&&(!user||user.uid!==MM.uid)){location.reload();return}
   if(isReady)return;
   if(!user){
-    try{var od=await tmo(fs.doc('owner/main').get({source:'server'}),15000,'read owner');loginForm(od.exists)}
-    catch(e){dbg('owner read: '+(e&&e.code||'')+' '+(e&&e.message||''));try{var od2=await tmo(fs.doc('owner/main').get(),8000,'read owner cache');loginForm(od2.exists)}catch(e2){dbg('cache read: '+(e2&&e2.code||''));showMsg('No connection','The first sign-in needs internet. Connect and try again.','Try again',function(){route(null)})}}
+    loginForm(true);
     return;
   }
   MM.uid=user.uid;
@@ -84,7 +86,7 @@ function watchNames(){
   fs.doc('owner/main').onSnapshot(function(d){if(d.exists){MM.names[d.data().uid]=d.data().name||'Owner';MM.onChange()}},function(){});
   fs.collection('staff').onSnapshot(function(s){MM.staff=s.docs.map(function(d){return Object.assign({},d.data(),{uid:d.id})}).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});MM.staff.forEach(function(x){MM.names[x.uid]=x.name||'Cashier'});MM.onChange()},function(){});
 }
-MM.signOut=function(){var done=false;function go(){if(done)return;done=true;resetApp()}try{if(auth)auth.signOut().then(go,go)}catch(e){go()}setTimeout(go,2500)};
+MM.signOut=function(){var done=false;function go(){if(done)return;done=true;try{localStorage.clear();sessionStorage.clear()}catch(e){}location.reload()}Promise.resolve().then(function(){return auth&&auth.signOut()}).then(function(){return fs.terminate()}).then(function(){return fs.clearPersistence()}).then(go,go);setTimeout(go,4000)};
 MM.addCashier=async function(name,email,pw){
   if(MM.role!=='owner')throw {code:'permission-denied'};
   if(!second)second=firebase.initializeApp(cfg,'second');
