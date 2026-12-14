@@ -5,7 +5,7 @@ var cfg=window.FIREBASE_CONFIG||{};
 var MM=window.MM={role:null,perms:null,name:'',uid:'',staff:[],names:{},onChange:function(){},signOut:function(){},addCashier:null,removeCashier:null};
 var fs=null,auth=null,second=null,resolveReady,readyP=new Promise(function(r){resolveReady=r});
 var dbgLines=[];
-function dbg(t){dbgLines.push(String(t).slice(0,160));if(dbgLines.length>4)dbgLines.shift();var d=document.getElementById('ax_dbg');if(d)d.textContent=dbgText()}
+function dbg(t){dbgLines.push(String(t).slice(0,200));if(dbgLines.length>9)dbgLines.shift();var d=document.getElementById('ax_dbg');if(d)d.textContent=dbgText()}
 function dbgText(){return 'Project: '+(cfg.projectId||'none')+(dbgLines.length?'\n'+dbgLines.join('\n'):'')}
 function tmo(p,ms,label){return new Promise(function(res,rej){var t=setTimeout(function(){rej({code:'timeout',message:label||'timeout'})},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})})}
 window.addEventListener('error',function(e){dbg('JS error: '+(e.message||e))});
@@ -17,6 +17,18 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 var css='#authx{position:fixed;inset:0;z-index:99;background:var(--bg,#ffffff);color:var(--ink,#251518);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}#authx .box{width:100%;max-width:380px;background:var(--card,#fff);border:1px solid var(--line,#ead9db);border-radius:12px;padding:20px}#authx h1{margin:0 0 4px;font-size:1.4rem}#authx p{margin:6px 0 12px;color:var(--mute,#6b5659)}#authx label{display:block;font-weight:600;margin:10px 0 4px;font-size:.9rem}#authx input{width:100%;padding:12px;border:1px solid var(--line,#ead9db);border-radius:8px;font:inherit;background:var(--bg,#ffffff);color:inherit}#authx button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:8px;background:var(--green,#7b1e2e);color:var(--onGreen,#fff);font:inherit;font-weight:700}#authx button.link{background:none;color:var(--green,#7b1e2e);padding:8px;margin-top:6px;font-weight:600}#authx .err{color:var(--red,#b3261e);min-height:1.3em;margin-top:8px;font-weight:600}';
 function authBox(){var o=document.getElementById('authx');if(!o){document.head.appendChild(el('style',{},css));o=el('div',{id:'authx'});document.body.appendChild(o)}return o}
 function hideAuth(){var o=document.getElementById('authx');if(o)o.remove()}
+
+function netTest(user){
+  var base='https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/owner/main';
+  function one(label,url,headers){
+    var ac=new AbortController(),t=setTimeout(function(){ac.abort()},12000);
+    return fetch(url,{headers:headers||{},signal:ac.signal}).then(function(r){clearTimeout(t);return r.text().then(function(b){var m='';try{var j=JSON.parse(b);m=(j.error&&(j.error.status+' '+(j.error.message||'')))||('ok '+(j.name||''))}catch(e){m=b.slice(0,90)}dbg(label+': HTTP '+r.status+' '+m)})}).catch(function(e){clearTimeout(t);dbg(label+': failed '+(e&&e.name||'')+' '+(e&&e.message||''))});
+  }
+  dbg('Connection test running...');
+  return one('1 no login',base+'?key='+encodeURIComponent(cfg.apiKey)).then(function(){
+    if(!user)return;return user.getIdToken().then(function(tk){return one('2 signed in',base,{Authorization:'Bearer '+tk})}).catch(function(e){dbg('2 token: '+(e&&e.message||e))})
+  }).then(function(){dbg('Test finished. Send a screenshot of this.')});
+}
 function showMsg(title,body,btn,fn){var o=authBox();o.innerHTML='<div class="box"><h1>'+esc(title)+'</h1><p>'+body+'</p>'+(btn?'<button id="axb">'+esc(btn)+'</button>':'')+dbgBox()+'</div>';if(btn)o.querySelector('#axb').onclick=fn;wireReset(o)}
 function wireReset(o){var b=o.querySelector('#ax_reset');if(b)b.onclick=resetApp}
 function niceErr(e){var c=e&&e.code||'';
@@ -58,6 +70,20 @@ function loginForm(ownerExists){
 }
 
 
+
+function ownerSetup(user){
+  var o=authBox();
+  o.innerHTML='<div class="box"><h1>Set up your shop</h1><p>No owner has been set up yet. Make <b>'+esc(user.email)+'</b> the owner of this shop. Only one owner can be created.</p><label for="os_n">Your name</label><input id="os_n" autocomplete="name"><div class="err" id="os_err" style="color:#d4687a;min-height:1.2em;margin-top:8px"></div><button id="os_go">Make me the owner</button><button class="link" id="os_out">Sign out</button>'+dbgBox()+'</div>';
+  wireReset(o);
+  o.querySelector('#os_out').onclick=function(){MM.signOut()};
+  o.querySelector('#os_go').onclick=async function(){
+    var b=this,nm=(o.querySelector('#os_n').value||'').trim();
+    if(!nm){o.querySelector('#os_err').textContent='Type your name.';return}
+    b.disabled=true;b.textContent='Saving…';
+    try{await tmo(fs.doc('owner/main').set({uid:user.uid,name:nm,email:user.email,ts:Date.now()}),25000,'save owner');route(user)}
+    catch(e){o.querySelector('#os_err').textContent=niceErr(e);dbg('save owner: '+(e&&e.code||'')+' '+(e&&e.message||''));b.disabled=false;b.textContent='Make me the owner';netTest(user)}
+  };
+}
 async function route(user){
   if(creating)return;
   if(isReady&&(!user||user.uid!==MM.uid)){location.reload();return}
@@ -69,12 +95,13 @@ async function route(user){
   MM.uid=user.uid;
   try{
     var ow=await fs.doc('owner/main').get();
+    if(!ow.exists){ownerSetup(user);return}
     if(ow.exists&&ow.data().uid===user.uid){MM.role='owner';MM.name=ow.data().name||''}
     else{var st=await fs.doc('staff/'+user.uid).get();
       if(st.exists&&st.data().active===false){MM.role=null;showMsg('Account deactivated','This account ('+esc(user.email)+') has been switched off by the owner. Ask the owner if you think this is a mistake.','Sign out',function(){MM.signOut()});return}
       if(st.exists){MM.role='cashier';MM.name=st.data().name||'';MM.perms=st.data().perms||null}
       else{MM.role=null;showMsg('No access yet','This account ('+esc(user.email)+') has not been added by the owner. Ask the owner to add you as a cashier, then sign in again.','Sign out',function(){MM.signOut()});return}}
-  }catch(e){if(e&&e.code==='permission-denied'){MM.role=null;showMsg('No access yet','This account ('+esc(user.email)+') has not been added by the owner. Ask the owner to add you as a cashier, then sign in again.','Sign out',function(){MM.signOut()});return}dbg('open shop: '+(e&&e.code||'')+' '+(e&&e.message||''));showMsg('Cannot open the shop',esc(niceErr(e)),'Sign out',function(){MM.signOut()});return}
+  }catch(e){if(e&&e.code==='permission-denied'){MM.role=null;showMsg('No access yet','This account ('+esc(user.email)+') has not been added by the owner. Ask the owner to add you as a cashier, then sign in again.','Sign out',function(){MM.signOut()});return}dbg('open shop: '+(e&&e.code||'')+' '+(e&&e.message||''));showMsg('Cannot open the shop',esc(niceErr(e)),'Sign out',function(){MM.signOut()});netTest(user);return}
   watchNames();hideAuth();isReady=true;resolveReady();logLogin();
 }
 function logLogin(){
